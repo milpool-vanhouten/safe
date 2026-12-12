@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BreachSafe: is your personal information safe?</title>
-<meta name="description" content="A free 10-second check. See what leaked, what a scammer could do with it, and how to fix it.">
+<meta name="description" content="Free data breach check. See if your email appears in a publicly known data breach, what was exposed, and the free steps that protect you.">
 <style>
   :root {
     --bg: #f5f2ec;
@@ -78,11 +78,27 @@
   .hero p { font-size: 20px; line-height: 1.45; color: var(--on-dark); margin: 0; max-width: 30em; }
   .form-holder { padding-bottom: 40px; }
   .field { margin-bottom: 14px; }
-  .optional { border-top: 1px dashed var(--line); margin: 6px 0 16px; padding-top: 16px; }
-  .optional > p { margin: 0 0 12px; font-size: 15px; color: var(--muted); }
+  details.optional { border: 0; border-top: 1px dashed var(--line); margin: 6px 0 14px; padding: 14px 0 0; }
+  details.optional summary { font-size: 15px; color: var(--accent); }
+  details.optional summary span { font-weight: 400; color: var(--muted); }
+  .optional > p { margin: 10px 0 12px; font-size: 15px; color: var(--muted); }
+  label.check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 15px; color: var(--muted); margin: 0 0 16px; cursor: pointer; }
+  label.check input { width: 18px; height: 18px; margin: 3px 0 0; flex: none; padding: 0; }
   .row { display: grid; gap: 12px; grid-template-columns: 1fr 1fr 110px; }
   ul.trust { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 26px; color: var(--on-dark); font-size: 15px; }
   ul.trust li::before { content: "\2713"; color: var(--mint); font-weight: 700; margin-right: 8px; }
+  ul.trust a { color: inherit; }
+
+  ol.steps { list-style: none; counter-reset: step; margin: 8px 0 0; padding: 0; }
+  ol.steps li { counter-increment: step; position: relative; padding: 0 0 18px 48px; }
+  ol.steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 700; display: grid; place-content: center; font-size: 15px; }
+  ol.steps b { display: block; font-size: 18px; }
+  ol.steps span { color: var(--muted); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .pair .get { margin: 4px 0 0; }
+  ul.crosses { list-style: none; margin: 0; padding: 0; }
+  ul.crosses li { position: relative; padding: 0 0 10px 30px; }
+  ul.crosses li::before { content: "\2715"; position: absolute; left: 0; top: 0; color: var(--veryhigh); font-weight: 700; }
 
   .band { padding: 46px 0 0; }
   .band:last-of-type { padding-bottom: 46px; }
@@ -90,7 +106,7 @@
   .band p { margin: 0 0 14px; max-width: 34em; }
 
   ul.risks { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  ul.risks li { background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--high); border-radius: var(--radius); padding: 16px 18px; }
+  ul.risks li { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
   ul.risks b { display: block; margin-bottom: 4px; font-size: 18px; line-height: 1.3; }
   ul.risks span { color: var(--muted); font-size: 16px; }
 
@@ -197,7 +213,7 @@
   @media (max-width: 600px) {
     .row { grid-template-columns: 1fr 1fr; }
     .row .state { grid-column: 1 / -1; }
-    ul.risks, .paths { grid-template-columns: 1fr; }
+    ul.risks, .paths, .pair { grid-template-columns: 1fr; }
     .score { grid-template-columns: 1fr; justify-items: center; text-align: center; }
     .score ul { text-align: left; }
     .pw { grid-template-columns: 1fr; }
@@ -217,9 +233,9 @@
         <header class="top"><span class="brand"><i></i><span data-brand>BreachSafe</span></span></header>
 
         <div class="hero" id="scan">
-          <p class="eyebrow">Free 10-second check</p>
+          <p class="eyebrow">Free data breach check</p>
           <h1>Is your personal information safe?</h1>
-          <p>Type in your email. In 10 seconds, you'll see what leaked, what a scammer could do with it, and how to fix it.</p>
+          <p>Enter your email to see if it appears in any publicly known data breach. You'll get a clear report and free steps to protect yourself.</p>
         </div>
 
         <div class="form-holder">
@@ -228,95 +244,108 @@
               <label for="email">Your email</label>
               <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
             </div>
-            <div class="optional">
-              <p>Add your name, and we'll also check the sites that sell home addresses and phone numbers.</p>
+            <details class="optional">
+              <summary>Also check people-search sites <span>(optional)</span></summary>
+              <p>Some websites publish home addresses and phone numbers. Add your name and we'll check a few of them for you.</p>
               <div class="row">
-                <div><label for="first">First name <span>(optional)</span></label><input id="first" name="firstName" autocomplete="given-name" maxlength="40"></div>
-                <div><label for="last">Last name <span>(optional)</span></label><input id="last" name="lastName" autocomplete="family-name" maxlength="40"></div>
+                <div><label for="first">First name</label><input id="first" name="firstName" autocomplete="given-name" maxlength="40"></div>
+                <div><label for="last">Last name</label><input id="last" name="lastName" autocomplete="family-name" maxlength="40"></div>
                 <div class="state"><label for="state">State</label><select id="state" name="state"><option value="">Any</option></select></div>
               </div>
-            </div>
-            <button class="primary" type="submit">Show me what's out there</button>
+            </details>
+            <label class="check"><input type="checkbox" name="alerts" value="on"> <span>Email me if my address shows up in a new breach. Optional. Unsubscribe any time.</span></label>
+            <button class="primary" type="submit">Check my email</button>
             <p id="formError" class="error" role="alert" hidden></p>
-            <p class="fine">Free. No credit card. We'll also email you scam and leak alerts. Unsubscribe any time.</p>
+            <p class="fine">Free, with no account needed. We never ask for your passwords. Read our <a href="/privacy">privacy policy</a>.</p>
           </form>
           <ul class="trust">
-            <li>Takes 10 seconds</li>
-            <li>We never see your passwords</li>
-            <li>Plain English, no tech talk</li>
+            <li>Free, no sign-up</li>
+            <li>We never ask for passwords or card numbers</li>
+            <li><a href="/privacy#delete">Delete your data any time</a></li>
           </ul>
         </div>
       </div>
     </div>
 
-    <!-- The problem -->
+    <!-- How it works -->
     <div class="band">
       <div class="wrap">
-        <h2>Nobody tells you.</h2>
-        <p>Companies get hacked all the time. Stores. Clinics. Apps you used once and forgot about.</p>
-        <p>Most people never hear that their details got out. They find out when something goes wrong. Like this:</p>
+        <h2>How the check works</h2>
+        <ol class="steps">
+          <li><b>You enter your email.</b><span>That's the only thing we need. Adding your name is optional.</span></li>
+          <li><b>We search public breach records.</b><span>We look your email up in two databases of known data breaches, <a href="https://xposedornot.com" target="_blank" rel="noopener noreferrer">XposedOrNot</a> and <a href="https://leakcheck.io" target="_blank" rel="noopener noreferrer">LeakCheck</a>.</span></li>
+          <li><b>You get a plain-English report.</b><span>It shows which companies exposed your details, what was exposed, and the free steps that protect you.</span></li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- Why it matters -->
+    <div class="band">
+      <div class="wrap">
+        <h2>Why it's worth checking</h2>
+        <p>Data breaches are common. When a store, clinic or app is breached, the information is often shared online. Most people are never told.</p>
+        <p>Criminals use this information to:</p>
         <ul class="risks">
-          <li><b>Someone gets into your email.</b><span>An old password still works. From your inbox, they can reset your bank password too.</span></li>
-          <li><b>Someone borrows money as you.</b><span>A loan or a credit card you never asked for. You find out when the bills come.</span></li>
-          <li><b>Someone takes your phone number.</b><span>Your number gets moved to their phone. Now the codes your bank texts you go to them.</span></li>
-          <li><b>Someone calls, and knows too much.</b><span>Your name. Your address. Your bank. They sound real because the details are real.</span></li>
+          <li><b>Try old passwords</b><span>If you reuse a password, an old breach can unlock your email or bank account.</span></li>
+          <li><b>Open credit in your name</b><span>Your name, birthday and address are what a lender asks for.</span></li>
+          <li><b>Take over phone numbers</b><span>So the security codes your bank texts you go to someone else.</span></li>
+          <li><b>Make scam calls sound real</b><span>A caller who knows your details is easier to believe.</span></li>
         </ul>
         <div class="proof">
           <b class="big">$20.9 billion</b>
-          <p>That's how much Americans told the FBI they lost to online crime in 2025. <strong>People over 60 lost $7.75 billion of it.</strong></p>
-          <p>And here's the hard part. Once you send money to a scammer, it is very hard to get back. Banks usually don't have to refund a payment you made yourself.</p>
-          <p class="source">Source: FBI Internet Crime Complaint Center, 2025 annual report.</p>
+          <p>Losses to online crime reported to the FBI in 2025. People over 60 reported $7.75 billion of it.</p>
+          <p class="source">Source: FBI Internet Crime Complaint Center, 2025 annual report, <a href="https://www.ic3.gov" target="_blank" rel="noopener noreferrer">ic3.gov</a>.</p>
         </div>
+        <p style="margin-top:22px">Most of this is preventable with a few free steps. Knowing what was exposed tells you which steps matter for you.</p>
+        <a class="primary" href="#scan">Check my email</a>
       </div>
     </div>
 
-    <!-- The answer -->
+    <!-- What we do and don't do -->
     <div class="band">
       <div class="wrap">
-        <h2>The good news? You can check right now.</h2>
-        <p>You can't stop a company from getting hacked. But you can find out early.</p>
-        <p>And once you know what's out there, you can shut the door before anyone walks in.</p>
-        <div class="get">
-          <p><b>Here's what your free report shows you:</b></p>
-          <ul class="ticks">
-            <li>Every known leak with your email in it</li>
-            <li>What got out: passwords, phone number, address and more</li>
-            <li>If a password you use today is on the stolen list</li>
-            <li>Which sites are selling your address and phone number</li>
-            <li>What a scammer could do with it</li>
-            <li>A simple plan to fix it, one step at a time</li>
-          </ul>
+        <h2>What we do, and what we never do</h2>
+        <div class="pair">
+          <div class="get">
+            <p><b>We do</b></p>
+            <ul class="ticks">
+              <li>Check your email against public breach records</li>
+              <li>Show you what was exposed, and where</li>
+              <li>Give you free, step-by-step advice</li>
+              <li>Delete your data whenever you ask</li>
+            </ul>
+          </div>
+          <div class="get">
+            <p><b>We never</b></p>
+            <ul class="crosses">
+              <li>Ask for your passwords, Social Security number or card details</li>
+              <li>Call or text you</li>
+              <li>Sell your email address</li>
+              <li>Charge you for the check</li>
+            </ul>
+          </div>
         </div>
-        <a class="primary" href="#scan">Check my email now</a>
-      </div>
-    </div>
-
-    <!-- The reason why -->
-    <div class="band">
-      <div class="wrap">
-        <h2>Why is this free?</h2>
-        <p>Fair question.</p>
-        <p>We report on scams and stolen data. We'd rather you hear it from us than from a scammer.</p>
-        <p>Your report is free. So is the plan to fix it. If you'd like someone to do the fixing for you, we'll point you to a service that can. If not, no problem. The report is still yours.</p>
+        <p class="fine">We are an independent website. We are not a bank, a credit bureau or a government agency. If anyone contacts you claiming to be us and asks for money or personal details, it isn't us.</p>
       </div>
     </div>
 
     <div class="band">
       <div class="wrap">
-        <h2>Questions people ask</h2>
-        <details><summary>What do you do with my email?</summary><p>We check it against records of known leaks, and we save it so we can send you scam and leak alerts. You can unsubscribe any time. We don't sell it. The full details are on our <a href="/privacy">privacy page</a>.</p></details>
-        <details><summary>Do you see my passwords?</summary><p>No. Your report shows which companies leaked a password. It never shows the password itself. If you use our password checker, the check happens on your own device.</p></details>
-        <details><summary>What if nothing shows up?</summary><p>That's good news. It means your email isn't in any leak that has been made public. Some leaks are never made public, so keep using a different password for every account.</p></details>
-        <details><summary>Where do the records come from?</summary><p>From two services that collect details of known leaks, XposedOrNot and LeakCheck. We put their results together into one report.</p></details>
+        <h2>Questions</h2>
+        <details><summary>Why is this free?</summary><p>Because most people never find out their information was exposed, and the steps that protect you cost nothing. If you'd rather pay a company to handle removal and monitoring for you, your report links to one. We are not paid by that company, and you never need it to follow the free steps.</p></details>
+        <details><summary>What do you do with my email?</summary><p>We use it to run your check. We only keep it if you tick the box asking for breach alerts, and you can unsubscribe or delete it any time. We don't sell it. The full details are in our <a href="/privacy">privacy policy</a>.</p></details>
+        <details><summary>Do you see my passwords?</summary><p>No. Your report shows which companies exposed a password. It never shows the password itself, and we never ask for it.</p></details>
+        <details><summary>What if nothing shows up?</summary><p>That's good news. Your email isn't in any breach that has been made public. Some breaches are never made public, so it's still worth using a different password for every account.</p></details>
+        <details><summary>Where do the records come from?</summary><p>From XposedOrNot and LeakCheck, two services that collect records of publicly known data breaches. We combine their results into one report.</p></details>
       </div>
     </div>
 
     <!-- The close -->
     <div class="dark closer">
       <div class="wrap">
-        <h2>It takes 10 seconds. It's better to know.</h2>
-        <p>Free. No credit card.</p>
-        <a class="primary" href="#scan">Check my email now</a>
+        <h2>Know where you stand.</h2>
+        <p>Free. Takes a few seconds. No account needed.</p>
+        <a class="primary" href="#scan">Check my email</a>
       </div>
     </div>
   </section>
@@ -325,7 +354,7 @@
   <div class="wrap">
     <section id="loading" class="card" hidden aria-live="polite">
       <div class="spinner" aria-hidden="true"></div>
-      <b>Checking the records…</b>
+      <b>Checking public breach records…</b>
       <p class="fine">This takes a few seconds.</p>
     </section>
   </div>
@@ -338,7 +367,8 @@
 
 <footer>
   <div class="wrap">
-    <p>This check only covers leaks that have been made public. A clean result is good news, but it is not a promise.</p>
+    <p>This check only covers data breaches that have been made public. A clean result is good news, but it is not a guarantee. This is general information, not legal or financial advice.</p>
+    <p>We are not affiliated with any bank, credit bureau or government agency.</p>
     <p><a href="/privacy">Privacy</a></p>
   </div>
 </footer>
@@ -367,7 +397,8 @@ const HOT = /password|social security|government|passport|credit card|bank accou
 
 const $ = (id) => document.getElementById(id);
 const fmt = new Intl.NumberFormat('en-US');
-const plural = (n, word) => `${fmt.format(n)} ${word}${n === 1 ? '' : 's'}`;
+const plural = (n, word, many) => `${fmt.format(n)} ${n === 1 ? word : many || word + 's'}`;
+const nBreaches = (n) => plural(n, 'data breach', 'data breaches');
 
 // Build elements with text only, so nothing from an outside database is ever
 // treated as HTML.
@@ -449,8 +480,8 @@ function render(data, input) {
 
   if (exposed) {
     root.append(
-      el('h1', { class: 'report-title', text: `We found your email in ${plural(summary.count, 'leak')}.` }),
-      el('p', { class: 'report-lead', text: 'Here is what got out, what it means for you, and how to fix it.' }),
+      el('h1', { class: 'report-title', text: `Your email appears in ${nBreaches(summary.count)}.` }),
+      el('p', { class: 'report-lead', text: 'This is very common, and it doesn’t mean anything bad has happened. Below is what was exposed, and the free steps that protect you.' }),
       scoreCard(score),
       exposedCard(summary)
     );
@@ -458,8 +489,8 @@ function render(data, input) {
     root.append(offerCard());
   } else {
     root.append(
-      el('h1', { class: 'report-title', text: 'Good news. We didn’t find your email in any known leak.' }),
-      el('p', { class: 'report-lead', text: 'That covers every leak that has been made public. Some never are, so two quick checks are still worth doing.' })
+      el('h1', { class: 'report-title', text: 'Good news. We didn’t find your email in any known data breach.' }),
+      el('p', { class: 'report-lead', text: 'That covers every breach that has been made public. Some never are, so two quick checks are still worth doing.' })
     );
   }
 
@@ -487,7 +518,7 @@ function scoreCard(score) {
   return el('div', { class: 'card score' },
     el('div', { class: 'ring' }, svg, el('div', { class: 'num' }, el('b', { text: String(score.value) }), el('small', { text: 'out of 100' }))),
     el('div', null,
-      el('h2', { style: `color:${color}`, text: `Your risk: ${score.label}` }),
+      el('h2', { style: `color:${color}`, text: `Exposure level: ${score.label}` }),
       el('ul', null, score.reasons.map((t) => el('li', { text: t })))
     )
   );
@@ -495,34 +526,34 @@ function scoreCard(score) {
 
 function exposedCard(s) {
   const card = el('div', { class: 'card' },
-    el('h2', { text: 'What got out' }),
-    el('p', { class: 'sub', text: 'The number shows how many leaks included it.' })
+    el('h2', { text: 'What was exposed' }),
+    el('p', { class: 'sub', text: 'The number shows how many breaches included each item.' })
   );
   if (s.sensitive.length) {
-    card.append(el('h3', { class: 'label', style: 'margin-top:0', text: 'Most serious' }),
+    card.append(el('h3', { class: 'label', style: 'margin-top:0', text: 'Most sensitive' }),
       el('ul', { class: 'chips' }, s.sensitive.map((x) => el('li', { class: 'hot' }, x.label, x.count ? el('em', { text: fmt.format(x.count) }) : null))));
   }
   const rest = s.dataTypes.filter((t) => !HOT.test(t.name));
   if (rest.length) {
-    card.append(el('h3', { class: 'label', text: 'Also out there' }),
+    card.append(el('h3', { class: 'label', text: 'Also exposed' }),
       el('ul', { class: 'chips' }, rest.map((t) => el('li', null, t.name, el('em', { text: fmt.format(t.count) })))));
   }
   const weak = s.passwords.plaintext + s.passwords.easyToCrack;
   if (weak > 0) {
-    card.append(el('p', { style: 'margin:18px 0 0', text: `${plural(weak, 'leak')} kept passwords with weak protection, or none at all. Treat any password you used on those sites as known.` }));
+    card.append(el('p', { style: 'margin:18px 0 0', text: `${plural(weak, 'breach', 'breaches')} involved passwords stored with weak protection, or none at all. If you used a password on those sites, change it.` }));
   }
   return card;
 }
 
 function scenarioCard(scenarios) {
   return el('div', { class: 'card' },
-    el('h2', { text: 'What someone could do with this' }),
-    el('p', { class: 'sub', text: 'None of this has happened. But the pieces are out there, and this is what they make possible.' }),
+    el('h2', { text: 'How this kind of information is misused' }),
+    el('p', { class: 'sub', text: 'This doesn’t mean any of it has happened to you. It’s what these details are commonly used for, so you know what to watch for.' }),
     scenarios.map((s) =>
       el('div', { class: 'scenario' },
         el('b', { text: s.title }),
         el('p', { text: s.how }),
-        s.because.length ? el('div', { class: 'why', text: 'Because this got out: ' + s.because.join(', ') }) : null
+        s.because.length ? el('div', { class: 'why', text: 'Relevant because these were exposed: ' + s.because.join(', ') }) : null
       )
     )
   );
@@ -534,27 +565,27 @@ function offerButton(where, label) {
     text: label, onclick: () => track('offer_click', where),
   });
 }
-const offerNote = () => el('p', { class: 'note', text: `Opens ${OFFER.name}, a paid service that does this. We are not part of ${OFFER.name}.` });
+const offerNote = () => el('p', { class: 'note', text: `${OFFER.name} is a paid service. We don’t work for ${OFFER.name} and aren’t paid if you sign up.` });
 
 // Shown right after the visitor has seen what could happen.
 function offerCard() {
   return el('div', { class: 'card offer' },
-    el('h2', { text: 'So what do you do about it?' }),
-    el('p', { class: 'sub', text: 'You have two ways to go. Both work.' }),
+    el('h2', { text: 'How to protect yourself' }),
+    el('p', { class: 'sub', text: 'You can do it yourself for free, or pay a service to handle it. Either way works.' }),
     el('div', { class: 'paths' },
       el('div', { class: 'path' },
         el('h3', null, 'Do it yourself', el('span', { text: 'Free' })),
         el('p', { text: 'Your step-by-step plan is further down this page. Most steps take a few minutes each.' }),
-        el('button', { class: 'ghost push', type: 'button', text: 'Go to my plan', onclick: () => $('plan').scrollIntoView({ behavior: 'smooth' }) })
+        el('button', { class: 'ghost push', type: 'button', text: 'See the free steps', onclick: () => $('plan').scrollIntoView({ behavior: 'smooth' }) })
       ),
       el('div', { class: 'path best' },
-        el('h3', { text: 'Have it done for you' }),
+        el('h3', null, 'Use a paid service', el('span', { text: 'Optional' })),
         el('ul', { class: 'ticks' },
-          el('li', { text: 'Gets your details taken off the sites that sell them' }),
-          el('li', { text: 'Warns you if you show up in a new leak' }),
-          el('li', { text: 'Keeps watching, so you don’t have to' })
+          el('li', { text: 'Requests removal from people-search sites' }),
+          el('li', { text: 'Alerts you to new breaches' }),
+          el('li', { text: 'Keeps checking over time' })
         ),
-        el('div', { class: 'push' }, offerButton('top', 'Get this fixed for me'))
+        el('div', { class: 'push' }, offerButton('top', `Learn about ${OFFER.name}`))
       )
     ),
     offerNote()
@@ -564,11 +595,11 @@ function offerCard() {
 // Shown after the plan, when the visitor has seen how much there is to do.
 function closingOffer(exposed) {
   return el('div', { class: 'card offer slim' },
-    el('h2', { text: exposed ? 'That’s a lot to keep up with.' : 'Want to keep it that way?' }),
+    el('h2', { text: exposed ? 'Prefer to have this handled for you?' : 'Want ongoing monitoring?' }),
     el('p', { class: 'sub', text: exposed
-      ? 'New leaks happen all the time. If you’d rather have someone watch this for you, a protection service can.'
-      : 'New leaks happen all the time. A protection service watches for them and tells you if your details show up.' }),
-    offerButton('bottom', exposed ? 'Get this fixed for me' : 'Show me how it works'),
+      ? 'People-search listings often come back, and new breaches are reported every week. A paid service can keep up with this for you.'
+      : 'New breaches are reported every week. A paid monitoring service can alert you if your details show up.' }),
+    offerButton('bottom', `Learn about ${OFFER.name}`),
     offerNote()
   );
 }
@@ -599,8 +630,8 @@ function passwordCard() {
       const n = await timesSeen(pw);
       out.className = 'verdict ' + (n ? 'bad' : 'good');
       out.textContent = n
-        ? `This password is on the stolen list. It shows up ${plural(n, 'time')}. Change it everywhere you use it.`
-        : 'Good. This password is not on the stolen list. Use it for one account only.';
+        ? `This password appears in breach data ${plural(n, 'time')}. Change it everywhere you use it.`
+        : 'This password doesn’t appear in known breach data. Use it for one account only.';
       track('password_check', n ? 'found' : 'clean');
     } catch {
       out.className = 'verdict bad';
@@ -611,8 +642,8 @@ function passwordCard() {
     button.disabled = false;
   });
   return el('div', { class: 'card' },
-    el('h2', { text: 'Is a password you use on the stolen list?' }),
-    el('p', { class: 'sub', text: 'Billions of stolen passwords are passed around online. Scammers try those first. Type in one you use. It stays on your device. We never see it.' }),
+    el('h2', { text: 'Optional: check a password' }),
+    el('p', { class: 'sub', text: 'This uses Have I Been Pwned’s public list of breached passwords. Your password is checked on your own device and is never sent to us or anyone else. Not comfortable typing a password into a website? That’s a good instinct. You can skip this.' }),
     form, out
   );
 }
@@ -620,8 +651,8 @@ function passwordCard() {
 function sitesCard(brokers, input, listed) {
   if (!brokers.length) {
     return el('div', { class: 'card' },
-      el('h2', { text: 'Is your address for sale?' }),
-      el('p', { class: 'sub', style: 'margin:0', text: 'Some sites sell home addresses and phone numbers to anyone who types in a name. Check again with your first and last name, and we’ll look for you.' })
+      el('h2', { text: 'People-search sites' }),
+      el('p', { class: 'sub', style: 'margin:0', text: 'Some websites publish home addresses and phone numbers for anyone who searches a name. To check them, run the check again and add your first and last name.' })
     );
   }
   const name = `${input.firstName || ''} ${input.lastName || ''}`.trim();
@@ -635,18 +666,18 @@ function sitesCard(brokers, input, listed) {
       return el('small', { class: 'found', text: `${n} listing${b.live.count === 1 ? '' : 's'} for ${name}${where}` });
     }
     if (b.live) return el('small', { class: 'none', text: 'No listing under this name' });
-    return el('small', { class: 'manual', text: 'We couldn’t check this one. Open it to look.' });
+    return el('small', { class: 'manual', text: 'Not checked automatically. Search it yourself.' });
   };
 
   const intro = listed
-    ? `These sites sell home addresses and phone numbers to anyone who types in a name. We checked the ones that let us. The counts cover everyone named ${name}${where}, so open the link to find yours. Then click "Remove me" to take it down.`
-    : 'These sites sell home addresses and phone numbers to anyone who types in a name. Open each link to see what it shows for you. Then click "Remove me" to take it down.';
+    ? `These websites publish home addresses and phone numbers for anyone who searches a name. We checked the ones we could. The counts include everyone named ${name}${where}, so search to find your own listing. Each site has a free opt-out form.`
+    : 'These websites publish home addresses and phone numbers for anyone who searches a name. Search each one to see what it shows for you. Each site has a free opt-out form.';
 
   return el('div', { class: 'card' },
-    el('h2', { text: 'Sites that sell your address and phone number' }),
+    el('h2', { text: 'People-search sites' }),
     el('p', { class: 'sub', text: intro }),
     el('table', { class: 'sites' }, el('tbody', null, sorted.map((b) =>
-      el('tr', null, el('td', null, b.name, note(b)), el('td', null, ext(b.searchUrl, 'See my listing')), el('td', null, ext(b.optOutUrl, 'Remove me')))
+      el('tr', null, el('td', null, b.name, note(b)), el('td', null, ext(b.searchUrl, 'Search')), el('td', null, ext(b.optOutUrl, 'Opt out')))
     )))
   );
 }
@@ -655,7 +686,7 @@ function profileCard(p) {
   const facts = [p.location, [p.jobTitle, p.company].filter(Boolean).join(', '), ...p.accounts.map((a) => a.label)].filter(Boolean);
   return el('div', { class: 'card' },
     el('h2', { text: 'Your email shows a public profile' }),
-    el('p', { class: 'sub', text: `Anyone who has your email can see this on ${p.service}. A photo or a name makes it easier to match stolen details to you.` }),
+    el('p', { class: 'sub', text: `Anyone who has your email can see this on ${p.service}. A photo or a name makes it easier to connect breached details to you.` }),
     el('div', { class: 'profile' },
       p.avatarUrl ? el('img', { src: p.avatarUrl + '?s=128&d=mp', alt: '', width: 64, height: 64, referrerpolicy: 'no-referrer' }) : null,
       el('div', null,
@@ -670,16 +701,16 @@ function profileCard(p) {
 function todoCard(s, has, hasBrokers) {
   const steps = [];
   const add = (title, text) => steps.push(el('li', null, el('b', { text: title }), text));
-  if (has('passwords')) add('Change your leaked passwords.', 'Start with any site where you used the same password twice. Use a different one for every account. A password manager makes that easy.');
+  if (has('passwords')) add('Change exposed passwords.', 'Start with any site where you used the same password twice. Use a different one for every account. A password manager makes that easy.');
   if (s.count > 0) add('Turn on two-step login for your email and your bank.', 'That’s the code they text you when you sign in. Do your email first, because it can reset everything else.');
-  if (has('govId') || has('financial')) add('Freeze your credit.', 'Ask Equifax, Experian and TransUnion. It’s free. It stops anyone from opening new accounts in your name.');
+  if (has('govId') || has('financial')) add('Freeze your credit.', 'Contact Equifax, Experian and TransUnion directly. It’s free, and it stops anyone opening new credit in your name. You can lift it any time.');
   if (has('phone')) add('Lock your phone number.', 'Call your phone company and ask for a "port-out PIN". It stops anyone from moving your number to another phone.');
-  if (hasBrokers) add('Take your address off the sites that sell it.', 'Open each site in the list above and fill in its form. Check again in a few months, because listings can come back.');
-  if (s.count > 0) add('Be careful with anyone who knows your details.', 'If a call, text or email seems to know a lot about you, stop. Then contact the company yourself, using the number on your card or bill.');
+  if (hasBrokers) add('Opt out of people-search sites.', 'Use the opt-out link for each site in the list above. Check again in a few months, because listings can come back.');
+  if (s.count > 0) add('Be careful with calls, texts and emails that know your details.', 'If someone contacts you and asks for money or a code, hang up. Contact the company yourself, using the number on your card or bill.');
   if (!steps.length) add('Keep doing the basics.', 'Use a different password for every account, and turn on two-step login for your email and your bank.');
   return el('div', { class: 'card', id: 'plan' },
-    el('h2', { text: 'Your plan' }),
-    el('p', { class: 'sub', text: 'Start at the top. Every step is free.' }),
+    el('h2', { text: 'Free steps to protect yourself' }),
+    el('p', { class: 'sub', text: 'Start at the top. Every step is free, and you do each one directly with the company involved.' }),
     el('ol', { class: 'todo' }, steps)
   );
 }
@@ -692,13 +723,13 @@ function breachCard(breaches, total) {
       b.details ? el('p', { text: b.details }) : null,
       b.data.length
         ? el('ul', { class: 'chips' }, b.data.map((t) => el('li', { class: HOT.test(t) ? 'hot' : '', text: t })))
-        : el('p', { style: 'margin-bottom:0', text: 'Our second source lists this leak, but does not say what was taken.' })
+        : el('p', { style: 'margin-bottom:0', text: 'Our second source lists this breach, but does not say what was exposed.' })
     );
   });
   const shown = total > breaches.length ? `the ${breaches.length} newest of ${fmt.format(total)}` : `all ${fmt.format(total)}`;
   return el('div', { class: 'card' },
     el('details', null,
-      el('summary', { text: `See the full list of leaks (${shown})` }),
+      el('summary', { text: `See the full list of breaches (${shown})` }),
       el('p', { text: 'Newest first.' }),
       rows
     )

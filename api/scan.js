@@ -1,9 +1,10 @@
 'use strict';
 
-// POST /api/scan  { email, firstName, lastName, state, source }
+// POST /api/scan  { email, firstName, lastName, state, alerts, source }
 //
-// Runs the check, returns the report to the browser, saves the lead and logs a
-// "scan" event. Email addresses are never written to the logs.
+// Runs the check, returns the report to the browser and logs a "scan" event.
+// The email is saved only when the visitor ticked the alerts box (alerts: 'on').
+// Email addresses are never written to the logs.
 
 const { runScan, ScanError } = require('../lib/scan');
 const { saveLead, logEvent } = require('../lib/store');
@@ -20,7 +21,7 @@ module.exports = async function handler(req, res) {
     const body = await readBody(req);
     const report = await runScan(body);
     const saved = await Promise.allSettled([
-      saveLead({ ...body, score: report.score, breachCount: report.summary.count }),
+      body.alerts === 'on' ? saveLead({ ...body, score: report.score, breachCount: report.summary.count }) : null,
       logEvent({ type: 'scan', source: body.source, detail: report.score.label }),
     ]);
     for (const s of saved) if (s.status === 'rejected') console.error('not saved:', s.reason && s.reason.message);
