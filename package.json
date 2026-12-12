@@ -1,0 +1,12 @@
+{
+  "name": "exposure-scan",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Free personal data exposure scan: breach history by email plus people-search site links.",
+  "scripts": {
+    "start": "node dev-server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

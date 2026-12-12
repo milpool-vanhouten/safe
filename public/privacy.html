@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy</title>
+<style>
+  body { margin: 0; background: #f5f2ec; color: #14181f; font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 28px 20px 60px; }
+  a { color: inherit; }
+  h1 { font-size: 34px; letter-spacing: -0.02em; margin: 26px 0 6px; }
+  h2 { font-size: 20px; margin: 30px 0 6px; }
+  p, li { color: #3d4551; }
+  .muted { color: #5d6673; font-size: 14px; }
+  form { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 12px; }
+  input { font: inherit; padding: 12px 13px; border: 1px solid #c9c2b5; border-radius: 10px; }
+  button { font: inherit; font-weight: 600; background: #10243e; color: #fff; border: 0; border-radius: 10px; padding: 12px 18px; cursor: pointer; }
+  #done { font-weight: 600; color: #17603c; }
+  @media (max-width: 520px) { form { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="/">&larr; Back to the free check</a>
+  <h1>Privacy</h1>
+  <p class="muted">The short version: we use your email to run your check and to send you alerts. We don't sell it. You can delete it any time, right on this page.</p>
+
+  <h2>What we collect</h2>
+  <ul>
+    <li>The email address you type in.</li>
+    <li>Your first name, last name and state, if you choose to add them.</li>
+    <li>A summary of your result: your risk level and how many leaks we found.</li>
+    <li>Which ad or link brought you here, and simple counts of page visits and button clicks. These counts are not tied to your email.</li>
+  </ul>
+
+  <h2>What we never see</h2>
+  <ul>
+    <li>Your passwords. Your report shows which companies leaked a password, never the password itself.</li>
+    <li>Anything you type into the password checker. That check runs on your own device.</li>
+  </ul>
+
+  <h2>What we do with it</h2>
+  <ul>
+    <li>Run your check and show you your report.</li>
+    <li>Email you alerts about scams and new leaks. Every email has an unsubscribe link.</li>
+  </ul>
+  <p>We do not sell your information.</p>
+
+  <h2>Who else sees it</h2>
+  <p>To run your check, your details are sent to these services, and only for the lookup:</p>
+  <ul>
+    <li>XposedOrNot and LeakCheck: your email address, to look for it in known leaks.</li>
+    <li>Gravatar: a scrambled version of your email, to look for a public profile.</li>
+    <li>Spokeo and USPhonebook: your name and state, if you gave them, to count public listings.</li>
+    <li>Have I Been Pwned: a small part of a scrambled password, only if you use the password checker.</li>
+  </ul>
+  <p>If you click through to a protection service from your report, that is a separate company with its own privacy policy.</p>
+
+  <h2>Delete my details</h2>
+  <p>Type your email below and we will remove it, and everything saved with it, from our list.</p>
+  <form id="forget">
+    <input type="email" name="email" placeholder="you@example.com" aria-label="Your email address" required>
+    <button type="submit">Delete my details</button>
+  </form>
+  <p id="done" role="status" hidden>Done. If that address was on our list, it has been removed.</p>
+</div>
+<script>
+document.getElementById('forget').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const done = document.getElementById('done');
+  const email = new FormData(e.target).get('email');
+  try {
+    const res = await fetch('/api/forget', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email }) });
+    done.textContent = res.ok ? 'Done. If that address was on our list, it has been removed.' : 'That did not work. Please try again in a minute.';
+  } catch {
+    done.textContent = 'That did not work. Please check your connection and try again.';
+  }
+  done.hidden = false;
+  if (done.textContent.startsWith('Done')) e.target.reset();
+});
+</script>
+</body>
+</html>
