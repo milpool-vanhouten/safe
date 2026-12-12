@@ -4,8 +4,8 @@
 -- project.
 --
 -- Both tables are locked down: nothing can read or write them directly through
--- the API. The site's server calls the three functions at the bottom, which is
--- all the publishable key is allowed to do.
+-- the API. The site's server calls the safe-store function
+-- (supabase/functions/safe-store), which runs the three functions at the bottom.
 
 create table if not exists public.safe_leads (
   email         text primary key,
