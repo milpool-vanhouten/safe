@@ -4,3 +4,5 @@ test/
 scripts/
 supabase/
 LAUNCH.md
+.claude/
+dev-server.js
