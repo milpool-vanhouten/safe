@@ -1,13 +1,9 @@
 'use strict';
 
-// POST /api/scan  { email, firstName, lastName, state, alerts, source }
-//
-// Runs the check, returns the report to the browser and logs a "scan" event.
-// The email is saved only when the visitor ticked the alerts box (alerts: 'on').
-// Email addresses are never written to the logs.
+// Saving a report does not enroll the visitor in the Plus waitlist.
 
 const { runScan, ScanError } = require('../lib/scan');
-const { saveLead, logEvent } = require('../lib/store');
+const { saveReport } = require('../lib/store');
 const { readBody, send, clientIp, limiter } = require('../lib/http');
 
 const limited = limiter(10, 10 * 60 * 1000);
@@ -20,15 +16,16 @@ module.exports = async function handler(req, res) {
   try {
     const body = await readBody(req);
     const report = await runScan(body);
-    const saved = await Promise.allSettled([
-      body.alerts === 'on' ? saveLead({ ...body, score: report.score, breachCount: report.summary.count }) : null,
-      logEvent({ type: 'scan', source: body.source, detail: report.score.label }),
-    ]);
-    for (const s of saved) if (s.status === 'rejected') console.error('not saved:', s.reason && s.reason.message);
+    try {
+      await saveReport(body, report);
+    } catch {
+      console.error('Report storage unavailable');
+      return send(res, 503, { error: 'We couldn’t complete your report. Please try again shortly.' });
+    }
     send(res, 200, report);
   } catch (err) {
     if (err instanceof ScanError) return send(res, STATUS[err.code] || 500, { error: err.message, code: err.code });
-    console.error('scan failed:', err && err.message);
+    console.error('Scan failed');
     send(res, 500, { error: 'Something went wrong running the check.' });
   }
 };

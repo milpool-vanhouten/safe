@@ -4,7 +4,11 @@
   "private": true,
   "description": "Free personal data exposure scan: breach history by email plus people-search site links.",
   "scripts": {
-    "start": "node dev-server.js"
+    "start": "node dev-server.js",
+    "funnel": "node scripts/funnel.js",
+    "feedback": "node scripts/feedback.js",
+    "test": "node --test",
+    "meta": "node scripts/export-meta.js"
   },
   "engines": {
     "node": ">=18"

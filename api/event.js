@@ -1,9 +1,6 @@
 'use strict';
 
-// POST /api/event  { type, source, detail }
-//
-// Counts funnel steps: page views, offer clicks, password checks. No personal
-// details are accepted or stored here.
+// Client-side funnel events. Scan counts and signups come from their own endpoints.
 
 const { logEvent, EVENT_TYPES } = require('../lib/store');
 const { readBody, send, clientIp, limiter } = require('../lib/http');
@@ -15,12 +12,12 @@ module.exports = async function handler(req, res) {
   if (limited(clientIp(req))) return send(res, 204);
 
   const body = await readBody(req);
-  // "scan" is recorded by the scan endpoint itself, so it can't be faked from here.
-  if (EVENT_TYPES.includes(body.type) && body.type !== 'scan') {
+  // Only client milestones are allowed here. Conversions are server-only.
+  if (EVENT_TYPES.includes(body?.type)) {
     try {
       await logEvent(body);
-    } catch (err) {
-      console.error('event not saved:', err && err.message);
+    } catch {
+      console.error('Event not saved');
     }
   }
   send(res, 204);

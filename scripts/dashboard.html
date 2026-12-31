@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src data:">
+<title>Watchful Cyber · Meta ad performance</title>
+<style>
+@font-face{font-family:DM;src:url(data:font/woff2;base64,FONT_DATA);font-weight:100 1000}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 DM,system-ui,sans-serif;color:#102644;background:#f4f7fb;font-variant-numeric:tabular-nums}
+main,header{width:min(1192px,93%);margin:auto}header,.bar,.filters,.brand,.load{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}header{padding:21px 0;border-bottom:1px solid #d9e2ef}.brand{font-size:21px;letter-spacing:-.04em;font-weight:750}
+.brand-accent{font-weight:510;color:#1754db}
+h1,h2,p{margin:0}h1{font:normal clamp(30px,4vw,46px)/1.2 Georgia,serif;letter-spacing:-.04em}h2{font-size:20px;letter-spacing:-.04em}
+p,small,.sub{color:#50647f}.bar{margin:28px 0 18px}.status{border-radius:6px;font-weight:700;background:#e4efff;color:#124498;padding:5px 10px;font-size:14px}
+.demo,#warning{color:#774009;background:#fff2d5}#warning{padding:12px 18px;margin:15px 0;border-radius:10px}
+button,.upload,input,select{font:inherit;background:white;border:1px solid #bfcee2;color:#17459b;border-radius:9px;padding:9px 13px}
+button,.upload,select{cursor:pointer;font-weight:650}button:hover,.upload:hover{background:#eef4ff}.upload{display:inline-block}
+.upload:first-of-type{color:white;background:#1952cd;border-color:#1952cd}.upload:focus-within{outline:3px solid #0b1c32}
+input[type=file]{width:1px;height:1px;position:absolute;opacity:0}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:20px 0}
+.metrics>div,section,details{background:white;border:1px solid #dae3ef;border-radius:15px;padding:19px}
+.metrics>div:last-child{background:#112f5c;color:white}.metrics>div:last-child small{color:#cddfff}
+.metrics strong{display:block;font-size:clamp(27px,3vw,36px);letter-spacing:-.05em;margin:5px 0 0;line-height:1.15}.metrics span{font-weight:620}
+.metrics small{display:block;margin-top:7px;font-size:13px}section,details{margin:14px 0;padding:21px}
+.filters{font-size:14px;font-weight:600}.filters input{padding:6px 9px;margin-left:4px;color:#112a49}
+.scroll{overflow-x:auto}table{border-collapse:collapse;text-align:right;width:100%;white-space:nowrap;font-size:14px;margin-top:10px}
+th,td{padding:14px 12px;border-bottom:1px solid #e4eaf2}th{color:#50647f;font-size:13px}td:first-child,th:first-child{text-align:left;padding-left:1px}
+td:first-child{font-weight:650}td small{display:block;font-weight:450;font-size:12px}.cost{color:#134db9;font-weight:740}
+td:last-child,th:last-child{padding-right:2px}tr:last-child td{border:0}#summary .bar{margin:0}summary{cursor:pointer;font-weight:700;font-size:16px}
+details p{margin-top:10px;max-width:95ch}code{display:block;background:#eff4fb;border-radius:8px;color:#183d74;padding:12px;overflow-wrap:anywhere;user-select:all}
+footer{padding:6px 2px 40px;color:#4a607c}#error{color:#a3261d;font-weight:600}#query{margin-top:10px}#source{margin-top:8px;font-size:14px}
+@media(max-width:920px){.metrics{grid-template-columns:repeat(2,1fr)}.metrics>div:last-child{grid-column:1/-1}.metrics>div,section,details{padding:14px}header{padding:14px 0}.brand{font-size:18px}.filters{gap:7px}.bar{margin-top:18px}.filters input{display:block;margin:2px 0}.metrics{gap:8px}table{font-size:13px}.metrics span{font-size:13px}}
+</style>
+<header><div class="brand"><img src="data:image/svg+xml;base64,LOGO_DATA" width="32" height="32" alt=""><span>Watchful <span class="brand-accent">Cyber</span></span></div><span class="status demo" id="mode">Example data · No live spend</span></header>
+<main>
+<div class="bar"><h1>Meta ad performance</h1>
+<div class="load"><label class="upload">1. Meta spend CSV<input id="spend" type="file" accept=".csv" aria-label="Meta spend CSV"></label>
+<label class="upload">2. Watchful Cyber CSV<input id="events" type="file" accept=".csv" aria-label="Watchful Cyber counts CSV"></label>
+<button id="reset">Reset</button></div></div>
+<details id="guide"><summary>How to import your results</summary>
+<p>In Ads Manager, export only Watchful Cyber ads at the ad level, broken down by day. Include <b>Day</b> or daily <b>Reporting starts</b> and <b>Reporting ends</b>, <b>Ad ID</b>, <b>Ad name</b>, <b>Amount spent (USD)</b> and <b>Link clicks</b>. Use English headers, one row per ad per day and no totals. Import the original CSV to preserve long IDs.</p>
+<p>After loading spend, select the ad account’s time zone. Run the query below in the private Supabase SQL editor and export the complete result as CSV. Check the dates and row count. For longer tests, raise the row limit or use a shorter date range.</p>
+<p><label>Ad account time zone <select id="zone"></select></label></p><code id="query"></code>
+<p>Load the Watchful Cyber CSV. The files are read only in this browser tab. Use the same calendar days in both exports. Reloading clears imported data. Keep contact records out of these files.</p></details>
+<p id="source" role="status"></p><p id="error" role="alert"></p>
+<div id="report">
+<div class="metrics" id="metrics"></div>
+<section id="summary"><div class="bar"><h2>Cost by ad</h2>
+<div class="filters"><label>From <input type="date" id="from"></label><label>To <input type="date" id="to"></label></div></div>
+<p id="warning" hidden></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Cost by ad"><table id="cost"></table></div></section>
+<section><h2>From ad click to invitation request</h2><p>Follow each ad through the free check and both Plus buttons.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Funnel by ad"><table id="steps"></table></div></section>
+<section><h2>What new signups want</h2><p>Based on the priority saved with the first signup.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Signup priority by ad"><table id="priority"></table></div></section>
+<section id="reviewSection" hidden>
+<div class="bar" style="margin:0"><h2>How people want help</h2>
+<select id="reviewAd" aria-label="Filter review requests by ad"></select></div>
+<p>Each new request for a personal review counts once, using the choices submitted with the invitation request.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Preferred help by priority"><table id="reviewMatrix"></table></div>
+</section>
+</div>
+<footer>Spend is in USD. Each completed check counts once, including repeat checks. Signups count newly saved addresses, including unverified ones. An em dash means there’s no denominator or spend is incomplete. Totals cover IDs in the spend file only. This is a same-visit comparison. It excludes view-through and cross-device attribution.</footer>
+</main>
+<script>/* META_MODULE */</script>
+<script>
+const $ = id => document.getElementById(id);
+const usd = n => n == null ? '—' : n.toLocaleString('en-US',{style:'currency',currency:'USD'});
+const pct = (a,b) => b ? (100*a/b).toFixed(1)+'%' : '—';
+const num = n => n.toLocaleString('en-US');
+const make = (tag,text,cl) => {
+  const el=document.createElement(tag); el.textContent=text;
+  if(cl) el.className=cl;
+  return el;
+};
+let files = {}, sample=true;
+const zones = new Set(['UTC', 'America/New_York','America/Chicago','America/Denver','America/Los_Angeles','America/Phoenix','America/Anchorage','Pacific/Honolulu',...(Intl.supportedValuesOf?.('timeZone') || [])]);
+for (const z of zones) $('zone').add(new Option(z,z));
+$('zone').value = 'America/New_York';
+function query(){
+  if (sample || !files.spend) { $('query').textContent='Load the Meta export first.'; return; }
+  const dates = files.spend.map(r=>r.day).sort();
+  $('query').textContent="select * from public.safe_meta_daily('"+$('zone').value+"', '"+dates[0]+"', '"+dates.at(-1)+"');";
+}
+$('zone').onchange=query;
+function table(id, rows, titles, cells) {
+  const table=$(id); table.replaceChildren();
+  const header=table.createTHead().insertRow();
+  for (const label of ['Ad',...titles]) header.append(make('th',label));
+  const body=table.createTBody();
+  for (const a of rows) {
+    const tr=body.insertRow();
+    const title=tr.insertCell();
+    title.textContent=a.name || (a.ad_id==='unattributed'?'Missing ad ID':a.days?'Meta ad':'Missing spend');
+    title.append(make('small',a.ad_id));
+    cells(a).forEach((v,i)=>tr.append(make('td',v,titles[i].startsWith('Cost /')?'cost':'')));
+  }
+}
+function showReviews(ads, total) {
+  const selection = $('reviewAd');
+  const selected = selection.value;
+  const included = ads.filter(ad => Object.keys(ad.reviews).length);
+  $('reviewSection').hidden = !included.length;
+  if (!included.length) return;
+  selection.replaceChildren(new Option('All paid ads', 'all'));
+  for (const ad of included) {
+    selection.add(new Option([ad.name, ad.ad_id].filter(Boolean).join(' · '), ad.ad_id));
+  }
+  if (included.some(ad => ad.ad_id === selected)) selection.value = selected;
+  else if (!Object.keys(total.reviews).length) selection.value = included[0].ad_id;
+
+  function drawMatrix() {
+    const {reviews} = included.find(ad => ad.ad_id === selection.value) || total;
+    const labels = {recovery:'Secure accounts', removal:'Remove listings', monitoring:'Ongoing monitoring',
+      other:'Something else', unspecified:'Skipped priority'};
+    const grid = $('reviewMatrix');
+    grid.replaceChildren();
+    const head = grid.createTHead().insertRow();
+    for (const title of ['Priority', 'Written plan', 'Walkthrough', 'Hands-on help', 'Undecided', 'Requests']) {
+      head.append(make('th', title));
+    }
+    const body = grid.createTBody();
+    for (const [topic, label] of Object.entries(labels)) {
+      const counts = ['plan', 'together', 'assisted', 'unspecified'].map(style => reviews[topic + '/' + style] || 0);
+      const row = body.insertRow();
+      row.append(make('td', label));
+      for (const count of counts) row.append(make('td', num(count)));
+      row.append(make('td', num(counts.reduce((a,b) => a+b, 0)), 'cost'));
+    }
+  }
+  selection.onchange = drawMatrix;
+  drawMatrix();
+}
+function draw() {
+  const from=$('from').value, to=$('to').value;
+  if (!from || !to || from>to) {
+    $('error').textContent='Choose a valid date range.'; $('report').hidden=true; return;
+  }
+  $('error').textContent='';
+  $('report').hidden=false;
+  const {ads,total:t}=Meta.summarize(files.spend,files.events,from,to);
+  const cards=[
+    ['Ad spend',t.days?usd(t.spend/100):'—',num(t.clicks)+' link clicks'],
+    ['Reports',num(t.reports),pct(t.reports,t.views)+' per page view'],
+    ['Cost / report',usd(t.cpr),usd(t.cpc)+' per link click'],
+    ['New signups',num(t.signups),pct(t.signups,t.reports)+' per report'],
+    ['Cost / signup',usd(t.cpa),'Spend per new email']
+  ];
+  $('metrics').replaceChildren(...cards.map(([label,value,caption])=>{
+    const box=make('div','');box.append(make('span',label),make('strong',value),make('small',caption));return box;
+  }));
+  const warnings=[];
+  if (files.events.some(r=>r.day<$('from').min || r.day>$('to').max)) warnings.push('Some Watchful Cyber dates fall outside this spend export. Check both date ranges.');
+  if (!sample && (from<$('from').min || to>$('to').max)) warnings.push('The selected dates extend beyond the Meta file.');
+  if (!ads.length) warnings.push('No data for these dates.');
+  if (ads.some(a=>a.missing)) warnings.push('Some activity has no matching ad ID or daily spend. Check the links and date ranges. Costs for incomplete ads are hidden.');
+  if (ads.some(a=>a.days && !a.tracked)) warnings.push('At least one ad has no recorded activity. Verify the link and the Watchful Cyber export.');
+  $('warning').textContent=warnings.join(' ');$('warning').hidden=!warnings.length;
+  table('cost',ads,['Spend','Clicks','CPC','Reports','Cost / report','Signups','Cost / signup','Signup rate'],
+    a=>[a.days?usd(a.spend/100):'—',a.days?num(a.clicks):'—',usd(a.cpc),num(a.reports),usd(a.cpr),num(a.signups),usd(a.cpa),pct(a.signups,a.reports)]);
+  table('steps',ads,['Visits','Starts','Errors','Reports','Displayed','Top CTA','End CTA','Opens','Signups'],
+    a=>[a.views,a.starts,a.errors,a.reports,a.displayed,a.primary_clicks,a.followup_clicks,a.opens,a.signups].map(num));
+  table('priority',ads,['Secure accounts','Remove listings','Ongoing monitoring','Other or skipped','Signups'],
+    a=>[a.recovery,a.removal,a.monitoring,a.other,a.signups].map(num));
+  showReviews(ads,t);
+}
+function loadRange(){
+  const days=files.spend.map(r=>r.day).sort();
+  for(const id of ['from','to']){
+    const el=$(id);
+    el.min=days[0];el.max=days.at(-1);el.value=id==='from'?el.min:el.max;
+  }
+  draw();
+}
+$('from').onchange=$('to').onchange=draw;
+$('reset').onclick=()=>location.reload();
+for (const id of ['spend','events']) $(id).onchange=async e=>{
+  const file=e.target.files[0];if(!file) return;
+  if(sample){files={};sample=false;}
+  $('mode').textContent='Local import · USD';
+  $('mode').classList.remove('demo');
+  $('report').hidden=true;$('error').textContent='';$('source').textContent='';
+  delete files[id];
+  try {
+    files[id]=Meta.parse(await file.text(),id==='spend');
+    $('source').textContent=(files.spend?files.spend.length+' Meta rows':'Waiting for Meta spend')+' · '+(files.events?files.events.length+' Watchful Cyber rows':'Waiting for Watchful Cyber counts');
+    if(files.spend && files.events) {loadRange();$('guide').open=false;}
+    else $('guide').open=true;
+  } catch(err) {$('error').textContent=err.message;}
+  e.target.value='';query();
+};
+files.spend=Meta.parse(`Day,Ad ID,Ad name,Amount spent (USD),Link clicks
+2026-01-06,101,Free breach check,50.00,80
+2026-01-06,102,Account recovery,45.00,50
+2026-01-06,103,Public listings,40.00,62`,true);
+files.events=Meta.parse([...Meta.header, 'review_counts'].join(',')+'\n'+`2026-01-06,101,72,49,2,47,46,11,4,14,6,3,1,1,1,"{""recovery/plan"":2,""recovery/together"":1,""other/unspecified"":1,""removal/assisted"":1,""monitoring/plan"":1}"
+2026-01-06,102,42,32,2,30,30,12,5,15,9,7,1,0,1,"{""recovery/plan"":2,""recovery/together"":4,""recovery/assisted"":1,""removal/assisted"":1,""monitoring/plan"":1}"
+2026-01-06,103,54,33,1,32,32,6,3,8,4,1,2,0,1,"{""recovery/together"":1,""removal/assisted"":2,""monitoring/unspecified"":1}"`,false);
+loadRange();query();
+</script>
+</html>

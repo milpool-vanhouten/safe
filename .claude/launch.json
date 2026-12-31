@@ -5,7 +5,7 @@
       "name": "exposure-scan",
       "runtimeExecutable": "node",
       "runtimeArgs": ["dev-server.js"],
-      "port": 4173
+      "port": 4618
     }
   ]
 }

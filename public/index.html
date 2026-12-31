@@ -1,739 +1,211 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BreachSafe: is your personal information safe?</title>
-<meta name="description" content="Free data breach check. See if your email appears in a publicly known data breach, what was exposed, and the free steps that protect you.">
-<style>
-  :root {
-    --bg: #f5f2ec;
-    --card: #ffffff;
-    --ink: #14181f;
-    --navy: #10243e;
-    --muted: #5d6673;
-    --on-dark: #c9d3e0;
-    --line: #e2ddd3;
-    --accent: #0e7a5f;
-    --mint: #4cc9a6;
-    --ok: #1f7a4d;
-    --low: #2f7d5b;
-    --medium: #b7791f;
-    --high: #c2410c;
-    --veryhigh: #b3261e;
-    --chip: #efebe3;
-    --radius: 14px;
-  }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  }
-  a { color: inherit; }
-  [hidden] { display: none !important; }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; }
-  .brand { font-weight: 700; letter-spacing: -0.01em; display: inline-flex; align-items: center; gap: 9px; font-size: 16px; }
-  .brand i { width: 14px; height: 17px; background: var(--accent); display: inline-block; clip-path: polygon(50% 0, 100% 16%, 100% 56%, 50% 100%, 0 56%, 0 16%); }
-  .dark .brand i { background: var(--mint); }
-
-  /* ---------- shared pieces ---------- */
-  .dark { background: var(--navy); color: #fff; }
-  .card { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
-  .card + .card { margin-top: 16px; }
-  .card h2 { font-size: 21px; line-height: 1.25; margin: 0 0 6px; letter-spacing: -0.015em; }
-  .card .sub { color: var(--muted); margin: 0 0 16px; font-size: 16px; }
-  .fine { font-size: 14px; color: var(--muted); margin: 12px 0 0; }
-  .error { color: var(--veryhigh); font-weight: 600; margin: 12px 0 0; }
-
-  label { display: block; font-size: 14px; font-weight: 600; margin: 0 0 6px; }
-  label span { font-weight: 400; color: var(--muted); }
-  input, select {
-    width: 100%; font: inherit; color: inherit; background: #fff;
-    border: 1px solid #c9c2b5; border-radius: 10px; padding: 13px 14px;
-  }
-  input:focus, select:focus, button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid #9fd8c8; outline-offset: 1px; }
-  .primary {
-    display: block; width: 100%; text-align: center; text-decoration: none;
-    font: inherit; font-weight: 700; font-size: 18px; cursor: pointer;
-    background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 16px 18px;
-  }
-  .primary:hover { filter: brightness(0.93); }
-  .primary[disabled] { opacity: 0.6; cursor: progress; }
-  button.secondary { font: inherit; font-weight: 600; cursor: pointer; background: var(--navy); color: #fff; border: 0; border-radius: 10px; padding: 13px 18px; white-space: nowrap; }
-  button.link { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
-
-  ul.ticks { list-style: none; margin: 0; padding: 0; }
-  ul.ticks li { position: relative; padding: 0 0 10px 30px; }
-  ul.ticks li::before { content: "\2713"; position: absolute; left: 0; top: 0; color: var(--accent); font-weight: 700; }
-  .dark ul.ticks li::before, .offer ul.ticks li::before { color: var(--mint); }
-
-  /* ---------- landing ---------- */
-  .top { padding: 22px 0 0; }
-  .hero { padding: 38px 0 26px; }
-  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8fdcc5; margin: 0 0 14px; }
-  .hero h1 { font-size: clamp(32px, 6.4vw, 50px); line-height: 1.06; letter-spacing: -0.028em; margin: 0 0 16px; }
-  .hero p { font-size: 20px; line-height: 1.45; color: var(--on-dark); margin: 0; max-width: 30em; }
-  .form-holder { padding-bottom: 40px; }
-  .field { margin-bottom: 14px; }
-  details.optional { border: 0; border-top: 1px dashed var(--line); margin: 6px 0 14px; padding: 14px 0 0; }
-  details.optional summary { font-size: 15px; color: var(--accent); }
-  details.optional summary span { font-weight: 400; color: var(--muted); }
-  .optional > p { margin: 10px 0 12px; font-size: 15px; color: var(--muted); }
-  label.check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 15px; color: var(--muted); margin: 0 0 16px; cursor: pointer; }
-  label.check input { width: 18px; height: 18px; margin: 3px 0 0; flex: none; padding: 0; }
-  .row { display: grid; gap: 12px; grid-template-columns: 1fr 1fr 110px; }
-  ul.trust { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 26px; color: var(--on-dark); font-size: 15px; }
-  ul.trust li::before { content: "\2713"; color: var(--mint); font-weight: 700; margin-right: 8px; }
-  ul.trust a { color: inherit; }
-
-  ol.steps { list-style: none; counter-reset: step; margin: 8px 0 0; padding: 0; }
-  ol.steps li { counter-increment: step; position: relative; padding: 0 0 18px 48px; }
-  ol.steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 700; display: grid; place-content: center; font-size: 15px; }
-  ol.steps b { display: block; font-size: 18px; }
-  ol.steps span { color: var(--muted); }
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .pair .get { margin: 4px 0 0; }
-  ul.crosses { list-style: none; margin: 0; padding: 0; }
-  ul.crosses li { position: relative; padding: 0 0 10px 30px; }
-  ul.crosses li::before { content: "\2715"; position: absolute; left: 0; top: 0; color: var(--veryhigh); font-weight: 700; }
-
-  .band { padding: 46px 0 0; }
-  .band:last-of-type { padding-bottom: 46px; }
-  .band h2 { font-size: clamp(25px, 4.6vw, 34px); letter-spacing: -0.022em; line-height: 1.12; margin: 0 0 14px; }
-  .band p { margin: 0 0 14px; max-width: 34em; }
-
-  ul.risks { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  ul.risks li { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
-  ul.risks b { display: block; margin-bottom: 4px; font-size: 18px; line-height: 1.3; }
-  ul.risks span { color: var(--muted); font-size: 16px; }
-
-  .proof { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 24px; margin-top: 26px; }
-  .proof b.big { display: block; font-size: clamp(34px, 7vw, 48px); letter-spacing: -0.03em; line-height: 1.05; color: var(--navy); }
-  .proof p { margin: 8px 0 0; color: var(--muted); max-width: none; }
-  .proof p strong { color: var(--ink); }
-  .source { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
-
-  .get { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 24px 14px; margin: 18px 0 20px; }
-  details { border-top: 1px solid var(--line); padding: 14px 0; }
-  details:last-of-type { border-bottom: 1px solid var(--line); }
-  summary { font-weight: 600; cursor: pointer; }
-  details p { color: var(--muted); margin: 8px 0 0; }
-
-  .closer { margin-top: 46px; padding: 44px 0; text-align: center; }
-  .closer h2 { font-size: clamp(26px, 5vw, 36px); letter-spacing: -0.022em; line-height: 1.12; margin: 0 0 8px; }
-  .closer p { color: var(--on-dark); margin: 0 auto 22px; }
-  .closer .primary { max-width: 380px; margin: 0 auto; }
-
-  /* ---------- loading ---------- */
-  #loading { text-align: center; padding: 46px 24px; margin-top: 40px; }
-  .spinner { width: 34px; height: 34px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; margin: 0 auto 16px; animation: spin 0.9s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } html { scroll-behavior: auto; } }
-
-  /* ---------- report ---------- */
-  .report-title { font-size: clamp(30px, 6vw, 44px); line-height: 1.08; letter-spacing: -0.025em; margin: 28px 0 8px; }
-  .report-lead { font-size: 19px; color: var(--muted); margin: 0 0 20px; }
-  .score { display: grid; grid-template-columns: 148px 1fr; gap: 24px; align-items: center; }
-  .ring { position: relative; width: 148px; height: 148px; }
-  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-  .ring .num { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
-  .ring .num b { font-size: 44px; line-height: 1; letter-spacing: -0.03em; }
-  .ring .num small { color: var(--muted); font-size: 12px; }
-  .score h2 { font-size: 26px; margin: 0 0 8px; }
-  .score ul { margin: 0; padding-left: 20px; color: var(--muted); font-size: 16px; }
-
-  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
-  .chips li { background: var(--chip); border-radius: 999px; padding: 4px 12px; font-size: 14px; }
-  .chips li.hot { background: #fbe4e1; color: #8c1d18; font-weight: 600; }
-  .chips li em { font-style: normal; opacity: 0.65; margin-left: 4px; }
-  h3.label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin: 18px 0 8px; }
-
-  .scenario { border-top: 1px solid var(--line); padding: 14px 0; }
-  .scenario:first-of-type { border-top: 0; padding-top: 4px; }
-  .scenario:last-child { padding-bottom: 0; }
-  .scenario b { font-size: 18px; }
-  .scenario p { margin: 4px 0 6px; color: var(--muted); }
-  .scenario .why { font-size: 14px; color: #8c1d18; }
-
-  .offer { background: var(--navy); color: #fff; border-color: var(--navy); }
-  .offer .sub { color: var(--on-dark); }
-  .paths { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 4px; }
-  .path { border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; }
-  .path.best { background: rgba(255, 255, 255, 0.07); border-color: var(--mint); }
-  .path h3 { margin: 0 0 8px; font-size: 18px; }
-  .path h3 span { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #8fdcc5; margin-left: 8px; }
-  .path p, .path li { color: var(--on-dark); font-size: 16px; }
-  .path p { margin: 0 0 14px; }
-  .path ul.ticks { margin-bottom: 8px; }
-  .path .push { margin-top: auto; }
-  .offer .note { font-size: 13px; color: var(--on-dark); margin: 10px 0 0; text-align: center; }
-  .offer .primary { background: var(--mint); color: #062a20; }
-  .offer .ghost { display: block; width: 100%; text-align: center; font: inherit; font-weight: 600; cursor: pointer; background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 10px; padding: 14px 18px; }
-  .offer.slim { text-align: center; }
-  .offer.slim .primary { max-width: 380px; margin: 0 auto; }
-
-  .pw { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
-  .verdict { margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; font-weight: 600; }
-  .verdict.bad { background: #fbe4e1; color: #8c1d18; }
-  .verdict.good { background: #e3f1e9; color: #17603c; }
-
-  .profile { display: flex; gap: 16px; align-items: center; }
-  .profile img { width: 64px; height: 64px; border-radius: 50%; background: var(--chip); flex: none; }
-  .profile b { display: block; font-size: 18px; }
-  .profile span { color: var(--muted); font-size: 15px; }
-
-  table.sites { width: 100%; border-collapse: collapse; font-size: 16px; }
-  table.sites td { padding: 10px 0; border-top: 1px solid var(--line); vertical-align: top; }
-  table.sites tr:first-child td { border-top: 0; }
-  table.sites td:not(:first-child) { text-align: right; white-space: nowrap; padding-left: 14px; }
-  table.sites small { display: block; font-size: 14px; }
-  table.sites small.found { color: #8c1d18; font-weight: 600; }
-  table.sites small.none { color: #17603c; }
-  table.sites small.manual { color: var(--muted); }
-
-  ol.todo { margin: 0; padding-left: 22px; }
-  ol.todo li { margin-bottom: 12px; }
-  ol.todo li b { display: block; }
-
-  .breach { border-top: 1px solid var(--line); padding: 14px 0; }
-  .breach .head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
-  .breach .head span { color: var(--muted); font-size: 14px; white-space: nowrap; }
-  .breach p { margin: 6px 0 8px; color: var(--muted); font-size: 15px; }
-  .breach .chips li { font-size: 13px; padding: 3px 9px; }
-  .card details { border: 0; padding: 0; }
-  .card details summary { font-size: 18px; }
-
-  .good { border-left: 5px solid var(--ok); }
-  footer { color: var(--muted); font-size: 14px; padding: 30px 0 48px; }
-  footer p { margin: 0 0 6px; }
-
-  @media (max-width: 600px) {
-    .row { grid-template-columns: 1fr 1fr; }
-    .row .state { grid-column: 1 / -1; }
-    ul.risks, .paths, .pair { grid-template-columns: 1fr; }
-    .score { grid-template-columns: 1fr; justify-items: center; text-align: center; }
-    .score ul { text-align: left; }
-    .pw { grid-template-columns: 1fr; }
-    .hero { padding-top: 26px; }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free Data Breach Check | Watchful Cyber</title>
+  <meta name="description" content="Check your email for known data breaches. Get a free report showing what personal information may have leaked and which accounts to secure first.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/source-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
 </head>
 <body>
-
-<main>
-  <!-- ============ Landing ============ -->
-  <section id="intro">
-
-    <!-- The hook -->
-    <div class="dark">
-      <div class="wrap">
-        <header class="top"><span class="brand"><i></i><span data-brand>BreachSafe</span></span></header>
-
-        <div class="hero" id="scan">
-          <p class="eyebrow">Free data breach check</p>
-          <h1>Is your personal information safe?</h1>
-          <p>Enter your email to see if it appears in any publicly known data breach. You'll get a clear report and free steps to protect yourself.</p>
+  <header class="masthead">
+    <div class="wrap bar">
+      <a class="brand" href="./"><img src="assets/mark.svg" alt="" width="38" height="38"><span>Watchful <span class="brand-accent">Cyber</span></span></a>
+      <nav id="navigation" aria-label="Main">
+        <button class="plain menu-button" type="button" aria-controls="links" aria-expanded="false" aria-label="Menu">
+          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#menu"/></svg>
+        </button>
+        <div id="links">
+          <a href="#how">Inside the report</a>
+          <a href="#faq">FAQ</a>
+          <a href="privacy">Privacy</a>
         </div>
+        <button type="button" class="button outline" data-sample>
+          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#document"/></svg>
+          Sample report
+        </button>
+      </nav>
+      <button type="button" class="plain back" id="restart" hidden>
+        <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#back"/></svg>
+        <span>New check</span>
+      </button>
+    </div>
+  </header>
 
-        <div class="form-holder">
-          <form id="form" class="card" novalidate>
-            <div class="field">
-              <label for="email">Your email</label>
-              <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
-            </div>
-            <details class="optional">
-              <summary>Also check people-search sites <span>(optional)</span></summary>
-              <p>Some websites publish home addresses and phone numbers. Add your name and we'll check a few of them for you.</p>
-              <div class="row">
-                <div><label for="first">First name</label><input id="first" name="firstName" autocomplete="given-name" maxlength="40"></div>
-                <div><label for="last">Last name</label><input id="last" name="lastName" autocomplete="family-name" maxlength="40"></div>
-                <div class="state"><label for="state">State</label><select id="state" name="state"><option value="">Any</option></select></div>
+  <main>
+    <div id="intro">
+      <section id="scan" class="hero" aria-labelledby="headline">
+        <img class="coast" src="assets/coast.webp" alt="" width="1536" height="1024" fetchpriority="high">
+        <div class="wrap">
+          <div class="hero-content">
+            <p class="check-label"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#shield"/></svg>Free data breach check</p>
+            <h1 id="headline">Was your personal information <span>leaked?</span></h1>
+            <p class="intro">Enter your email to see which breaches may have exposed your passwords, phone number, or home address.</p>
+            <noscript><p class="error">Turn on JavaScript to run a check or view the sample report.</p></noscript>
+            <form id="form" method="post" novalidate>
+              <input type="hidden" name="terms_version" value="report-v1">
+              <label class="email" for="email">
+                <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#mail"/></svg>
+                <span class="sr-only">Your email address</span>
+                <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="Your email address" aria-describedby="formError" maxlength="254" required>
+              </label>
+              <fieldset id="person" hidden disabled>
+                <legend class="sr-only">Optional name search</legend>
+                <p>Also check U.S. people-search sites for public listings. Others may share your name.</p>
+                <div class="fields">
+                  <label>First name<input id="first" name="firstName" autocomplete="given-name" maxlength="40" required></label>
+                  <label>Last name<input id="last" name="lastName" autocomplete="family-name" maxlength="40" required></label>
+                  <label>State<select id="state" name="state" autocomplete="address-level1"><option value="">Any</option></select></label>
+                </div>
+              </fieldset>
+              <button class="button primary" type="submit" disabled>Get my free report<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow"/></svg></button>
+              <p id="formError" class="error" role="alert" hidden></p>
+              <div class="options">
+                <p class="assurance"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#lock"/></svg>
+                  <span>No signup or password required</span>
+                </p>
+                <button id="addName" type="button" class="plain expand" aria-expanded="false" aria-controls="person">Add a name search</button>
               </div>
-            </details>
-            <label class="check"><input type="checkbox" name="alerts" value="on"> <span>Email me if my address shows up in a new breach. Optional. Unsubscribe any time.</span></label>
-            <button class="primary" type="submit">Check my email</button>
-            <p id="formError" class="error" role="alert" hidden></p>
-            <p class="fine">Free, with no account needed. We never ask for your passwords. Read our <a href="/privacy">privacy policy</a>.</p>
-          </form>
-          <ul class="trust">
-            <li>Free, no sign-up</li>
-            <li>We never ask for passwords or card numbers</li>
-            <li><a href="/privacy#delete">Delete your data any time</a></li>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="steps wrap" id="how" aria-labelledby="steps-title">
+        <div>
+          <h2 id="steps-title">Inside your free report</h2>
+          <ul>
+            <li>
+              <div class="art" aria-hidden="true"></div>
+              <h3>Where your email appeared</h3>
+              <p>See which services had a breach and when, even for accounts you’ve forgotten.</p>
+            </li>
+            <li>
+              <div class="art" aria-hidden="true"></div>
+              <h3>Which details were at risk</h3>
+              <p>See what each breach involved and how someone could combine details from separate leaks.</p>
+            </li>
+            <li>
+              <div class="art" aria-hidden="true"></div>
+              <h3>What to do first</h3>
+              <p>Find out which accounts to secure first and how to spot scams that use your information.</p>
+            </li>
           </ul>
         </div>
-      </div>
-    </div>
+        <section class="report-preview" aria-labelledby="preview-title">
+          <h3 id="preview-title"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#document"/></svg>Sample report <span>Fictional data</span></h3>
+          <div id="preview-content"></div>
+          <button type="button" class="plain text-link" data-sample>View the full sample report<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow"/></svg></button>
+        </section>
+      </section>
 
-    <!-- How it works -->
-    <div class="band">
-      <div class="wrap">
-        <h2>How the check works</h2>
-        <ol class="steps">
-          <li><b>You enter your email.</b><span>That's the only thing we need. Adding your name is optional.</span></li>
-          <li><b>We search public breach records.</b><span>We look your email up in two databases of known data breaches, <a href="https://xposedornot.com" target="_blank" rel="noopener noreferrer">XposedOrNot</a> and <a href="https://leakcheck.io" target="_blank" rel="noopener noreferrer">LeakCheck</a>.</span></li>
-          <li><b>You get a plain-English report.</b><span>It shows which companies exposed your details, what was exposed, and the free steps that protect you.</span></li>
-        </ol>
-      </div>
-    </div>
-
-    <!-- Why it matters -->
-    <div class="band">
-      <div class="wrap">
-        <h2>Why it's worth checking</h2>
-        <p>Data breaches are common. When a store, clinic or app is breached, the information is often shared online. Most people are never told.</p>
-        <p>Criminals use this information to:</p>
-        <ul class="risks">
-          <li><b>Try old passwords</b><span>If you reuse a password, an old breach can unlock your email or bank account.</span></li>
-          <li><b>Open credit in your name</b><span>Your name, birthday and address are what a lender asks for.</span></li>
-          <li><b>Take over phone numbers</b><span>So the security codes your bank texts you go to someone else.</span></li>
-          <li><b>Make scam calls sound real</b><span>A caller who knows your details is easier to believe.</span></li>
-        </ul>
-        <div class="proof">
-          <b class="big">$20.9 billion</b>
-          <p>Losses to online crime reported to the FBI in 2025. People over 60 reported $7.75 billion of it.</p>
-          <p class="source">Source: FBI Internet Crime Complaint Center, 2025 annual report, <a href="https://www.ic3.gov" target="_blank" rel="noopener noreferrer">ic3.gov</a>.</p>
-        </div>
-        <p style="margin-top:22px">Most of this is preventable with a few free steps. Knowing what was exposed tells you which steps matter for you.</p>
-        <a class="primary" href="#scan">Check my email</a>
-      </div>
-    </div>
-
-    <!-- What we do and don't do -->
-    <div class="band">
-      <div class="wrap">
-        <h2>What we do, and what we never do</h2>
-        <div class="pair">
-          <div class="get">
-            <p><b>We do</b></p>
-            <ul class="ticks">
-              <li>Check your email against public breach records</li>
-              <li>Show you what was exposed, and where</li>
-              <li>Give you free, step-by-step advice</li>
-              <li>Delete your data whenever you ask</li>
-            </ul>
-          </div>
-          <div class="get">
-            <p><b>We never</b></p>
-            <ul class="crosses">
-              <li>Ask for your passwords, Social Security number or card details</li>
-              <li>Call or text you</li>
-              <li>Sell your email address</li>
-              <li>Charge you for the check</li>
-            </ul>
+      <section class="faq" id="faq" aria-labelledby="faq-title">
+        <div class="wrap split">
+          <h2 id="faq-title">Common questions</h2>
+          <div>
+            <details>
+              <summary>Who sees my email address?</summary>
+              <p>We share your email with breach databases to find matches. We also send a coded version of your address to a public profile service. You can review the <a href="terms#sources">services we use</a>.</p>
+              <p>We don’t sell your information. Learn <a href="privacy">how we use your data</a>.</p>
+            </details>
+            <details>
+              <summary>Is the whole report free?</summary>
+              <p>Yes. You can see all your results without creating an account, signing up for emails, or entering a credit card.</p>
+            </details>
+            <details>
+              <summary>What is a data breach?</summary>
+              <p>A breach happens when someone gets access to information they shouldn’t have. For example, a store’s customer records might include your email, phone number, or shipping address.</p>
+            </details>
+            <details>
+              <summary>Why does an old breach still matter?</summary>
+              <p>You may have stopped shopping at a store years ago, but your phone number might still be the same. Someone who knows where you shopped could call about a fake refund and sound convincing.</p>
+              <p>If someone contacts you unexpectedly, check with the company through its official website or app. If you reused a password from a breached account, change it wherever you still use it.</p>
+            </details>
+            <details>
+              <summary>Does a match mean my inbox was hacked?</summary>
+              <p>A match means your address appears in a breach record. It doesn’t tell us whether anyone accessed your inbox. Start by checking the services in your report and changing any passwords you reused there.</p>
+            </details>
+            <details>
+              <summary>What if there are no matches?</summary>
+              <p>We didn’t find that address in the records we checked. Some breaches go unreported, and new ones may take time to appear. If you use several email addresses, check each one separately.</p>
+            </details>
+            <details>
+              <summary>What is Watchful Plus?</summary>
+              <p id="plusFaq">In a one-on-one review, we’ll recommend a plan based on your risks. We can help you secure accounts, remove personal details from people-search sites, and set up ongoing monitoring for new breaches. Choose “Request my review” in your report to learn more.</p>
+            </details>
+            <a class="text-link" href="#email">
+              <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow"/></svg>
+              Get my free report
+            </a>
           </div>
         </div>
-      </div>
+      </section>
     </div>
 
-    <div class="band">
-      <div class="wrap">
-        <h2>Questions</h2>
-        <details><summary>Why is this free?</summary><p>Because most people never find out their information was exposed, and the steps that protect you cost nothing. If you'd rather pay a company to handle removal and monitoring for you, your report links to one. We are not paid by that company, and you never need it to follow the free steps.</p></details>
-        <details><summary>What do you do with my email?</summary><p>We use it to run your check. We only keep it if you tick the box asking for breach alerts, and you can unsubscribe or delete it any time. We don't sell it. The full details are in our <a href="/privacy">privacy policy</a>.</p></details>
-        <details><summary>Do you see my passwords?</summary><p>No. Your report shows which companies exposed a password. It never shows the password itself, and we never ask for it.</p></details>
-        <details><summary>What if nothing shows up?</summary><p>That's good news. Your email isn't in any breach that has been made public. Some breaches are never made public, so it's still worth using a different password for every account.</p></details>
-        <details><summary>Where do the records come from?</summary><p>From XposedOrNot and LeakCheck, two services that collect records of publicly known data breaches. We combine their results into one report.</p></details>
-      </div>
-    </div>
-
-    <!-- The close -->
-    <div class="dark closer">
-      <div class="wrap">
-        <h2>Know where you stand.</h2>
-        <p>Free. Takes a few seconds. No account needed.</p>
-        <a class="primary" href="#scan">Check my email</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ Loading ============ -->
-  <div class="wrap">
-    <section id="loading" class="card" hidden aria-live="polite">
+    <section id="loading" tabindex="-1" hidden aria-labelledby="loading-title">
       <div class="spinner" aria-hidden="true"></div>
-      <b>Checking public breach records…</b>
-      <p class="fine">This takes a few seconds.</p>
+      <h1 id="loading-title">Checking breach records…</h1>
+      <p>This can take a few seconds.</p>
     </section>
-  </div>
+    <section id="results" class="wrap report" hidden aria-labelledby="report-title"></section>
+  </main>
 
-  <!-- ============ Report ============ -->
-  <div class="wrap">
-    <section id="results" hidden aria-live="polite"></section>
-  </div>
-</main>
+  <dialog id="waitlist" aria-labelledby="inviteTitle" aria-describedby="inviteDescription inviteTiming">
+    <button type="button" id="dismiss" class="plain dismiss" aria-label="Close waitlist">
+      <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#close"/></svg>
+    </button>
+    <div class="invite-hero">
+      <div class="product"><img src="assets/mark.svg" alt="" width="24" height="24">Watchful Plus</div>
+      <h2 id="inviteTitle" tabindex="-1" autofocus>Request access to Plus</h2>
+    </div>
+    <div class="invite-body">
+      <div id="reviewProgress" hidden>
+        <button class="plain back" type="button" id="reviewBack"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#back"/></svg>Back</button>
+        <span id="reviewStep"></span>
+        <progress id="reviewMeter" max="3" value="1" aria-label="Review questions"></progress>
+      </div>
+      <p id="inviteDescription"></p>
+      <p id="inviteTiming"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg>
+        <span>Estimated wait</span><strong>1–2 weeks</strong>
+      </p>
+      <div id="reviewChoices" hidden></div>
+      <p id="sampleNote" hidden>Sample only. Nothing will be saved or sent.</p>
+      <form id="inviteForm" method="post" novalidate>
+        <fieldset id="priorityQuestion">
+          <legend>What’s your first priority?</legend>
+          <div id="priorities"></div>
+        </fieldset>
+        <label for="inviteFeedback">What can Plus do for you?</label>
+        <textarea id="inviteFeedback" name="feedback" rows="2" maxlength="300" autocomplete="off"
+          aria-describedby="feedbackHelp feedbackCount"
+          placeholder="In a sentence or two, tell us what you’d like us to handle."></textarea>
+        <div class="feedback-note">
+          <span id="feedbackHelp">No passwords or personal details, please.</span>
+          <span id="feedbackCount">0 / 300</span>
+        </div>
+        <label for="inviteEmail">Email address</label>
+        <input type="email" name="email" id="inviteEmail" required maxlength="254" autocomplete="email" inputmode="email" placeholder="you@example.com" aria-describedby="inviteError">
+        <p id="inviteError" class="error" role="alert" hidden></p>
+        <button class="button primary" type="submit" id="join">
+          <span>Request my invitation</span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow"/></svg>
+        </button>
+      </form>
+      <button type="button" id="returnReport" class="plain text-link">Back to my report</button>
+    </div>
+  </dialog>
 
-<footer>
-  <div class="wrap">
-    <p>This check only covers data breaches that have been made public. A clean result is good news, but it is not a guarantee. This is general information, not legal or financial advice.</p>
-    <p>We are not affiliated with any bank, credit bureau or government agency.</p>
-    <p><a href="/privacy">Privacy</a></p>
-  </div>
-</footer>
-
-<script>
-// The name shown on the page. Change it here once the domain is chosen.
-const BRAND = 'BreachSafe';
-
-// Where the "have it done for you" buttons go. For now this is a plain link to
-// a company that sells this kind of protection, so we can count how many
-// people click. Swap in our own offer or an affiliate link later.
-const OFFER = { url: 'https://www.aura.com/', name: 'Aura' };
-
-// When the page is opened as a file preview rather than from the server, a
-// relative address has nothing to resolve against, so point at the local server.
-const SERVED = /^https?:$/.test(location.protocol);
-const API = SERVED ? '' : 'http://localhost:4173';
-
-// Which ad or link sent this visitor.
-const params = new URLSearchParams(location.search);
-const SOURCE = params.get('utm_source') || (params.has('fbclid') ? 'facebook' : 'direct');
-
-const STATES = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
-const COLORS = { Low: 'var(--low)', Medium: 'var(--medium)', High: 'var(--high)', 'Very high': 'var(--veryhigh)' };
-const HOT = /password|social security|government|passport|credit card|bank account|physical address|phone|dates? of birth|security question|maiden name/i;
-
-const $ = (id) => document.getElementById(id);
-const fmt = new Intl.NumberFormat('en-US');
-const plural = (n, word, many) => `${fmt.format(n)} ${n === 1 ? word : many || word + 's'}`;
-const nBreaches = (n) => plural(n, 'data breach', 'data breaches');
-
-// Build elements with text only, so nothing from an outside database is ever
-// treated as HTML.
-function el(tag, props, ...kids) {
-  const node = document.createElement(tag);
-  for (const [k, v] of Object.entries(props || {})) {
-    if (v === false || v == null) continue;
-    if (k === 'class') node.className = v;
-    else if (k === 'text') node.textContent = v;
-    else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
-    else node.setAttribute(k, v);
-  }
-  for (const kid of kids.flat()) if (kid != null && kid !== false) node.append(kid);
-  return node;
-}
-const ext = (href, text) => el('a', { href, target: '_blank', rel: 'noopener noreferrer', text });
-
-// Count a funnel step. No personal details are sent.
-function track(type, detail) {
-  fetch(API + '/api/event', {
-    method: 'POST',
-    keepalive: true,
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ type, detail: detail || '', source: SOURCE }),
-  }).catch(() => {});
-}
-
-for (const node of document.querySelectorAll('[data-brand]')) node.textContent = BRAND;
-for (const s of STATES) $('state').append(el('option', { value: s, text: s }));
-track('view');
-
-function show(id) {
-  for (const s of ['intro', 'loading', 'results']) $(s).hidden = s !== id;
-  window.scrollTo({ top: 0, behavior: 'instant' });
-}
-
-$('form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const err = $('formError');
-  err.hidden = true;
-  const body = Object.fromEntries(new FormData(e.target));
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((body.email || '').trim())) {
-    err.textContent = 'Please type in a full email address.';
-    err.hidden = false;
-    $('email').focus();
-    return;
-  }
-  body.source = SOURCE;
-  show('loading');
-  try {
-    const res = await fetch(API + '/api/scan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || 'The check did not finish. Please try again.');
-    render(data, body);
-    show('results');
-  } catch (ex) {
-    show('intro');
-    const network = ex instanceof TypeError;
-    err.textContent = !network
-      ? ex.message
-      : SERVED
-        ? 'We could not reach the check. Please check your connection and try again.'
-        : 'This is a file preview, which cannot run the check. Open http://localhost:4173 instead.';
-    err.hidden = false;
-  }
-});
-
-// The report follows one line of thought: here is what we found, here is what
-// it means, here are your two ways to fix it, here is the detail.
-function render(data, input) {
-  const root = $('results');
-  root.replaceChildren();
-  const { score, summary, breaches, brokers, scenarios, publicProfile } = data;
-  const has = (key) => summary.sensitive.some((s) => s.key === key);
-  const exposed = summary.count > 0;
-  const listed = brokers.filter((b) => b.live && b.live.count > 0).length;
-
-  root.append(el('header', { class: 'top' }, el('span', { class: 'brand' }, el('i'), el('span', { text: BRAND }))));
-
-  if (exposed) {
-    root.append(
-      el('h1', { class: 'report-title', text: `Your email appears in ${nBreaches(summary.count)}.` }),
-      el('p', { class: 'report-lead', text: 'This is very common, and it doesn’t mean anything bad has happened. Below is what was exposed, and the free steps that protect you.' }),
-      scoreCard(score),
-      exposedCard(summary)
-    );
-    if (scenarios.length) root.append(scenarioCard(scenarios));
-    root.append(offerCard());
-  } else {
-    root.append(
-      el('h1', { class: 'report-title', text: 'Good news. We didn’t find your email in any known data breach.' }),
-      el('p', { class: 'report-lead', text: 'That covers every breach that has been made public. Some never are, so two quick checks are still worth doing.' })
-    );
-  }
-
-  root.append(passwordCard());
-  root.append(sitesCard(brokers, input, listed));
-  if (publicProfile) root.append(profileCard(publicProfile));
-  root.append(todoCard(summary, has, brokers.length > 0));
-  root.append(closingOffer(exposed));
-  if (exposed) root.append(breachCard(breaches, summary.count));
-
-  root.append(el('p', { class: 'fine', style: 'text-align:center;margin:22px 0 0' }, el('button', { class: 'link', type: 'button', text: 'Check another email', onclick: () => { $('form').reset(); show('intro'); $('email').focus(); } })));
-}
-
-function scoreCard(score) {
-  const r = 62, c = 2 * Math.PI * r, color = COLORS[score.label] || 'var(--ink)';
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 148 148');
-  svg.setAttribute('aria-hidden', 'true');
-  for (const [stroke, dash] of [['#ece7dd', c], [color, (c * score.value) / 100]]) {
-    const circle = document.createElementNS(ns, 'circle');
-    for (const [k, v] of Object.entries({ cx: 74, cy: 74, r, fill: 'none', stroke, 'stroke-width': 12, 'stroke-linecap': 'round', 'stroke-dasharray': `${dash} ${c}` })) circle.setAttribute(k, v);
-    svg.append(circle);
-  }
-  return el('div', { class: 'card score' },
-    el('div', { class: 'ring' }, svg, el('div', { class: 'num' }, el('b', { text: String(score.value) }), el('small', { text: 'out of 100' }))),
-    el('div', null,
-      el('h2', { style: `color:${color}`, text: `Exposure level: ${score.label}` }),
-      el('ul', null, score.reasons.map((t) => el('li', { text: t })))
-    )
-  );
-}
-
-function exposedCard(s) {
-  const card = el('div', { class: 'card' },
-    el('h2', { text: 'What was exposed' }),
-    el('p', { class: 'sub', text: 'The number shows how many breaches included each item.' })
-  );
-  if (s.sensitive.length) {
-    card.append(el('h3', { class: 'label', style: 'margin-top:0', text: 'Most sensitive' }),
-      el('ul', { class: 'chips' }, s.sensitive.map((x) => el('li', { class: 'hot' }, x.label, x.count ? el('em', { text: fmt.format(x.count) }) : null))));
-  }
-  const rest = s.dataTypes.filter((t) => !HOT.test(t.name));
-  if (rest.length) {
-    card.append(el('h3', { class: 'label', text: 'Also exposed' }),
-      el('ul', { class: 'chips' }, rest.map((t) => el('li', null, t.name, el('em', { text: fmt.format(t.count) })))));
-  }
-  const weak = s.passwords.plaintext + s.passwords.easyToCrack;
-  if (weak > 0) {
-    card.append(el('p', { style: 'margin:18px 0 0', text: `${plural(weak, 'breach', 'breaches')} involved passwords stored with weak protection, or none at all. If you used a password on those sites, change it.` }));
-  }
-  return card;
-}
-
-function scenarioCard(scenarios) {
-  return el('div', { class: 'card' },
-    el('h2', { text: 'How this kind of information is misused' }),
-    el('p', { class: 'sub', text: 'This doesn’t mean any of it has happened to you. It’s what these details are commonly used for, so you know what to watch for.' }),
-    scenarios.map((s) =>
-      el('div', { class: 'scenario' },
-        el('b', { text: s.title }),
-        el('p', { text: s.how }),
-        s.because.length ? el('div', { class: 'why', text: 'Relevant because these were exposed: ' + s.because.join(', ') }) : null
-      )
-    )
-  );
-}
-
-function offerButton(where, label) {
-  return el('a', {
-    class: 'primary', href: OFFER.url, target: '_blank', rel: 'noopener noreferrer',
-    text: label, onclick: () => track('offer_click', where),
-  });
-}
-const offerNote = () => el('p', { class: 'note', text: `${OFFER.name} is a paid service. We don’t work for ${OFFER.name} and aren’t paid if you sign up.` });
-
-// Shown right after the visitor has seen what could happen.
-function offerCard() {
-  return el('div', { class: 'card offer' },
-    el('h2', { text: 'How to protect yourself' }),
-    el('p', { class: 'sub', text: 'You can do it yourself for free, or pay a service to handle it. Either way works.' }),
-    el('div', { class: 'paths' },
-      el('div', { class: 'path' },
-        el('h3', null, 'Do it yourself', el('span', { text: 'Free' })),
-        el('p', { text: 'Your step-by-step plan is further down this page. Most steps take a few minutes each.' }),
-        el('button', { class: 'ghost push', type: 'button', text: 'See the free steps', onclick: () => $('plan').scrollIntoView({ behavior: 'smooth' }) })
-      ),
-      el('div', { class: 'path best' },
-        el('h3', null, 'Use a paid service', el('span', { text: 'Optional' })),
-        el('ul', { class: 'ticks' },
-          el('li', { text: 'Requests removal from people-search sites' }),
-          el('li', { text: 'Alerts you to new breaches' }),
-          el('li', { text: 'Keeps checking over time' })
-        ),
-        el('div', { class: 'push' }, offerButton('top', `Learn about ${OFFER.name}`))
-      )
-    ),
-    offerNote()
-  );
-}
-
-// Shown after the plan, when the visitor has seen how much there is to do.
-function closingOffer(exposed) {
-  return el('div', { class: 'card offer slim' },
-    el('h2', { text: exposed ? 'Prefer to have this handled for you?' : 'Want ongoing monitoring?' }),
-    el('p', { class: 'sub', text: exposed
-      ? 'People-search listings often come back, and new breaches are reported every week. A paid service can keep up with this for you.'
-      : 'New breaches are reported every week. A paid monitoring service can alert you if your details show up.' }),
-    offerButton('bottom', `Learn about ${OFFER.name}`),
-    offerNote()
-  );
-}
-
-// Runs entirely in the browser. The password is hashed here and only the first
-// five characters of the hash are sent to Have I Been Pwned, which returns
-// every stolen-password hash starting with them; the match is done locally.
-async function timesSeen(password) {
-  const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(password));
-  const hex = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
-  const res = await fetch('https://api.pwnedpasswords.com/range/' + hex.slice(0, 5));
-  if (!res.ok) throw new Error('lookup failed');
-  const line = (await res.text()).split('\n').find((l) => l.startsWith(hex.slice(5)));
-  return line ? parseInt(line.split(':')[1], 10) : 0;
-}
-
-function passwordCard() {
-  const input = el('input', { type: 'password', autocomplete: 'off', 'aria-label': 'A password to check', placeholder: 'Type a password you use' });
-  const button = el('button', { class: 'secondary', type: 'submit', text: 'Check it' });
-  const out = el('p', { class: 'verdict', role: 'status', hidden: '' });
-  const form = el('form', { class: 'pw', novalidate: '' }, input, button);
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const pw = input.value;
-    if (!pw) return;
-    button.disabled = true;
-    try {
-      const n = await timesSeen(pw);
-      out.className = 'verdict ' + (n ? 'bad' : 'good');
-      out.textContent = n
-        ? `This password appears in breach data ${plural(n, 'time')}. Change it everywhere you use it.`
-        : 'This password doesn’t appear in known breach data. Use it for one account only.';
-      track('password_check', n ? 'found' : 'clean');
-    } catch {
-      out.className = 'verdict bad';
-      out.textContent = 'We could not run that check just now. Please try again in a moment.';
-    }
-    out.hidden = false;
-    input.value = '';
-    button.disabled = false;
-  });
-  return el('div', { class: 'card' },
-    el('h2', { text: 'Optional: check a password' }),
-    el('p', { class: 'sub', text: 'This uses Have I Been Pwned’s public list of breached passwords. Your password is checked on your own device and is never sent to us or anyone else. Not comfortable typing a password into a website? That’s a good instinct. You can skip this.' }),
-    form, out
-  );
-}
-
-function sitesCard(brokers, input, listed) {
-  if (!brokers.length) {
-    return el('div', { class: 'card' },
-      el('h2', { text: 'People-search sites' }),
-      el('p', { class: 'sub', style: 'margin:0', text: 'Some websites publish home addresses and phone numbers for anyone who searches a name. To check them, run the check again and add your first and last name.' })
-    );
-  }
-  const name = `${input.firstName || ''} ${input.lastName || ''}`.trim();
-  const where = input.state ? ` in ${input.state}` : '';
-  const order = (b) => (b.live ? (b.live.count > 0 ? 0 : 2) : 1);
-  const sorted = brokers.slice().sort((a, b) => order(a) - order(b));
-
-  const note = (b) => {
-    if (b.live && b.live.count > 0) {
-      const n = fmt.format(b.live.count) + (b.live.atLeast ? '+' : '');
-      return el('small', { class: 'found', text: `${n} listing${b.live.count === 1 ? '' : 's'} for ${name}${where}` });
-    }
-    if (b.live) return el('small', { class: 'none', text: 'No listing under this name' });
-    return el('small', { class: 'manual', text: 'Not checked automatically. Search it yourself.' });
-  };
-
-  const intro = listed
-    ? `These websites publish home addresses and phone numbers for anyone who searches a name. We checked the ones we could. The counts include everyone named ${name}${where}, so search to find your own listing. Each site has a free opt-out form.`
-    : 'These websites publish home addresses and phone numbers for anyone who searches a name. Search each one to see what it shows for you. Each site has a free opt-out form.';
-
-  return el('div', { class: 'card' },
-    el('h2', { text: 'People-search sites' }),
-    el('p', { class: 'sub', text: intro }),
-    el('table', { class: 'sites' }, el('tbody', null, sorted.map((b) =>
-      el('tr', null, el('td', null, b.name, note(b)), el('td', null, ext(b.searchUrl, 'Search')), el('td', null, ext(b.optOutUrl, 'Opt out')))
-    )))
-  );
-}
-
-function profileCard(p) {
-  const facts = [p.location, [p.jobTitle, p.company].filter(Boolean).join(', '), ...p.accounts.map((a) => a.label)].filter(Boolean);
-  return el('div', { class: 'card' },
-    el('h2', { text: 'Your email shows a public profile' }),
-    el('p', { class: 'sub', text: `Anyone who has your email can see this on ${p.service}. A photo or a name makes it easier to connect breached details to you.` }),
-    el('div', { class: 'profile' },
-      p.avatarUrl ? el('img', { src: p.avatarUrl + '?s=128&d=mp', alt: '', width: 64, height: 64, referrerpolicy: 'no-referrer' }) : null,
-      el('div', null,
-        el('b', { text: p.displayName || 'Public profile' }),
-        facts.length ? el('span', { text: facts.join(' · ') }) : null,
-        p.profileUrl ? el('div', { class: 'fine', style: 'margin-top:4px' }, ext(p.profileUrl, 'See the public profile')) : null
-      )
-    )
-  );
-}
-
-function todoCard(s, has, hasBrokers) {
-  const steps = [];
-  const add = (title, text) => steps.push(el('li', null, el('b', { text: title }), text));
-  if (has('passwords')) add('Change exposed passwords.', 'Start with any site where you used the same password twice. Use a different one for every account. A password manager makes that easy.');
-  if (s.count > 0) add('Turn on two-step login for your email and your bank.', 'That’s the code they text you when you sign in. Do your email first, because it can reset everything else.');
-  if (has('govId') || has('financial')) add('Freeze your credit.', 'Contact Equifax, Experian and TransUnion directly. It’s free, and it stops anyone opening new credit in your name. You can lift it any time.');
-  if (has('phone')) add('Lock your phone number.', 'Call your phone company and ask for a "port-out PIN". It stops anyone from moving your number to another phone.');
-  if (hasBrokers) add('Opt out of people-search sites.', 'Use the opt-out link for each site in the list above. Check again in a few months, because listings can come back.');
-  if (s.count > 0) add('Be careful with calls, texts and emails that know your details.', 'If someone contacts you and asks for money or a code, hang up. Contact the company yourself, using the number on your card or bill.');
-  if (!steps.length) add('Keep doing the basics.', 'Use a different password for every account, and turn on two-step login for your email and your bank.');
-  return el('div', { class: 'card', id: 'plan' },
-    el('h2', { text: 'Free steps to protect yourself' }),
-    el('p', { class: 'sub', text: 'Start at the top. Every step is free, and you do each one directly with the company involved.' }),
-    el('ol', { class: 'todo' }, steps)
-  );
-}
-
-function breachCard(breaches, total) {
-  const rows = breaches.map((b) => {
-    const meta = [b.year, b.records ? `${fmt.format(b.records)} records` : null].filter(Boolean).join(' · ');
-    return el('div', { class: 'breach' },
-      el('div', { class: 'head' }, el('b', { text: b.name }), el('span', { text: meta })),
-      b.details ? el('p', { text: b.details }) : null,
-      b.data.length
-        ? el('ul', { class: 'chips' }, b.data.map((t) => el('li', { class: HOT.test(t) ? 'hot' : '', text: t })))
-        : el('p', { style: 'margin-bottom:0', text: 'Our second source lists this breach, but does not say what was exposed.' })
-    );
-  });
-  const shown = total > breaches.length ? `the ${breaches.length} newest of ${fmt.format(total)}` : `all ${fmt.format(total)}`;
-  return el('div', { class: 'card' },
-    el('details', null,
-      el('summary', { text: `See the full list of breaches (${shown})` }),
-      el('p', { text: 'Newest first.' }),
-      rows
-    )
-  );
-}
-</script>
+  <footer>
+    <div class="wrap">
+      <div class="bar">
+        <a class="brand" href="./"><img src="assets/mark.svg" alt="" width="30" height="30"><span>Watchful <span class="brand-accent">Cyber</span></span></a>
+        <div class="footer-links"><a href="privacy">Privacy</a><a href="terms">Terms and Conditions</a><a href="privacy#delete">Delete my details</a></div>
+      </div>
+      <p>Reports cover known breaches at the time of your check and provide general information. Watchful Cyber is independent of banks, credit bureaus and government agencies.</p>
+    </div>
+  </footer>
 </body>
 </html>

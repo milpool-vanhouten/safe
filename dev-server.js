@@ -7,10 +7,20 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const PORT = Number(process.env.PORT) || 4173;
+const PORT = Number(process.env.PORT) || 4618;
+const { expireLocalReports } = require('./lib/store');
+const purge = () => expireLocalReports().catch(() => console.error('Local report expiry failed'));
+purge();
+setInterval(purge, 60 * 60 * 1000).unref();
+
 const PUBLIC = path.join(__dirname, 'public');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
-const API = { '/api/scan': require('./api/scan'), '/api/event': require('./api/event'), '/api/forget': require('./api/forget') };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.webp': 'image/webp' };
+const API = {
+  '/api/scan': require('./api/scan'),
+  '/api/event': require('./api/event'),
+  '/api/waitlist': require('./api/waitlist'),
+  '/api/forget': require('./api/forget'),
+};
 
 http
   .createServer((req, res) => {
@@ -45,4 +55,4 @@ http
       res.end(data);
     });
   })
-  .listen(PORT, () => console.log(`Running at http://localhost:${PORT}`));
+  .listen(PORT, '127.0.0.1', () => console.log(`Running at http://localhost:${PORT}`));

@@ -1,9 +1,8 @@
 // Write endpoint for the "safe" personal data check site.
 //
 // This project's automatic data API is switched off, so the site's server calls
-// this function instead. It can do exactly three things, each through a narrow
-// database function: save a lead, count a funnel event, delete a lead. It never
-// returns any data.
+// this function instead. All writes require a separate server secret.
+// No read endpoint exposes contacts or signups.
 
 import postgres from 'https://deno.land/x/postgresjs@v3.4.5/mod.js'
 
@@ -18,6 +17,11 @@ const text = (v: unknown, n: number) => (v == null ? null : String(v).slice(0, n
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Use POST.' }, 405)
 
+  const secret = Deno.env.get('SAFE_STORE_SECRET')
+  if (!secret || req.headers.get('x-safe-store-secret') !== secret) {
+    return json({ error: 'Unauthorized.' }, 401)
+  }
+
   let body: Record<string, unknown>
   try {
     body = await req.json()
@@ -26,19 +30,26 @@ Deno.serve(async (req) => {
   }
 
   try {
-    if (body.kind === 'lead' && body.lead && typeof body.lead === 'object') {
-      // Sent as text and cast in SQL, so the driver does not encode it a second time.
-      await sql`select public.safe_capture_lead(${JSON.stringify(body.lead)}::text::jsonb)`
+    if (body.kind === 'waitlist' && body.entry && typeof body.entry === 'object') {
+      const entry = body.entry as Record<string, unknown>
+      if (typeof entry.email !== 'string' || entry.email.length > 254 ||
+          (entry.feedback != null && (typeof entry.feedback !== 'string' || entry.feedback.length > 300 || entry.feedback.includes('\0'))) ||
+          !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(entry.email) || !entry.consent_text) {
+        return json({ error: 'Invalid signup.' }, 400)
+      }
+      await sql`select public.safe_join_waitlist(${JSON.stringify(entry)}::text::jsonb)`
+    } else if (body.kind === 'report') {
+      await sql`select public.safe_save_report(${JSON.stringify(body)}::text::jsonb)`
     } else if (body.kind === 'event') {
-      await sql`select public.safe_log_event(${text(body.type, 30)}::text, ${text(body.source, 60)}::text, ${text(body.detail, 40)}::text)`
+      await sql`select public.safe_track(${JSON.stringify(body)}::text::jsonb)`
     } else if (body.kind === 'forget') {
       await sql`select public.safe_forget_lead(${text(body.email, 254) ?? ''}::text)`
     } else {
       return json({ error: 'Unknown kind.' }, 400)
     }
     return json({ ok: true })
-  } catch (err) {
-    console.error('safe-store failed:', err instanceof Error ? err.message : String(err))
+  } catch {
+    console.error('safe-store write failed')
     return json({ error: 'Could not save.' }, 500)
   }
 })
