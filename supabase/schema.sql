@@ -279,6 +279,20 @@ returns table (
 $$;
 revoke all on function public.safe_meta_daily(text,date,date) from public, anon;
 
+-- The original site granted direct access to this older event writer.
+-- Keep it available to the old server during the rollout, never to API users.
+do $$
+begin
+  if to_regprocedure('public.safe_log_event(text,text,text)') is not null then
+    revoke all on function public.safe_log_event(text,text,text) from public, anon, authenticated;
+  end if;
+end;
+$$;
+
+revoke all on public.safe_leads, public.safe_events, public.safe_waitlist,
+  public.safe_report_contacts, public.safe_funnel, public.safe_campaign_funnel
+  from public, anon, authenticated;
+
 -- Some Supabase projects grant new functions to API roles by default.
 -- Restrict only this site's named routines and private tables on the shared DB.
 do $$
