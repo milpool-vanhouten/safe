@@ -14,11 +14,20 @@ const json = (body: unknown, status = 200) =>
 
 const text = (v: unknown, n: number) => (v == null ? null : String(v).slice(0, n))
 
+// Only the web server holds the random bearer value. The shared Supabase
+// project stores a verifier so its other functions never receive that value.
+async function authorized(req: Request) {
+  const secret = req.headers.get('x-safe-store-secret')
+  const expected = Deno.env.get('SAFE_STORE_SECRET_SHA256')
+  if (!secret || !expected || secret.length > 256) return false
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret))
+  return Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('') === expected
+}
+
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Use POST.' }, 405)
 
-  const secret = Deno.env.get('SAFE_STORE_SECRET')
-  if (!secret || req.headers.get('x-safe-store-secret') !== secret) {
+  if (!await authorized(req)) {
     return json({ error: 'Unauthorized.' }, 401)
   }
 
