@@ -81,8 +81,6 @@ section, [id] { scroll-margin-top: 22px; }
 }
 .primary { background: var(--blue); color: white; box-shadow: 0 2px 3px #0b3b9d20; }
 .primary:hover { background: var(--deep); color: white; }
-.outline { color: var(--blue); background: white; border-color: #b7caef; }
-.outline:hover { background: #eff5ff; border-color: #89adee; }
 .text-link, .back { color: var(--blue); }
 .text-link:hover, .back:hover { color: var(--deep); text-decoration: underline; text-underline-offset: 4px; }
 input, select, textarea {
@@ -113,7 +111,7 @@ nav, #links { gap: clamp(22px, 3vw, 42px); }
 nav, .back, .footer-links { font-size: 15px; font-weight: 600; }
 #links a, .footer-links a { text-decoration: none; color: var(--ink); }
 #links a:hover, .footer-links a:hover { color: var(--blue); }
-.masthead .outline { min-height: 44px; padding: 10px 16px; gap: 8px; font-size: 15px; }
+.masthead .button { min-height: 44px; padding: 10px 16px; gap: 8px; font-size: 15px; white-space: nowrap; }
 .menu-button { display: none; }
 
 /* Email check */
@@ -617,7 +615,7 @@ html:has(#waitlist[open]) { overflow: hidden; }
   .menu-button[aria-expanded=false] + #links { display: none; }
   #links { position: absolute; top: 100%; left: 0; right: 0; display: grid; gap: 0; background: white; box-shadow: 0 12px 20px #10234212; }
   #links a { padding: 15px var(--gutter); font-size: 16px; border-top: 1px solid var(--line); }
-  .masthead .outline { font-size: 14px; padding: 8px 12px; min-height: 40px; }
+  .masthead .button { font-size: 14px; padding: 8px 12px; }
   .hero-content { width: 100%; max-width: 550px; margin: auto; text-align: center; padding: 34px 0 min(calc(48vw + 24px), 350px); }
   .check-label { justify-content: center; font-size: 12px; }
   .hero h1 { font-size: clamp(36px, 9vw, 56px); margin-top: 13px; }
@@ -652,7 +650,7 @@ html:has(#waitlist[open]) { overflow: hidden; }
   .review-choice .icon, .review-summary .icon { font-size: 15px; }
   :root { --gutter: 5.5vw; }
   .masthead .bar { gap: 8px; }
-  .masthead .outline { gap: 5px; padding-inline: 9px; font-size: 13px; }
+  .masthead .button { gap: 5px; padding-inline: 9px; font-size: 13px; }
   .masthead nav { gap: 8px; }
   .hero-content { padding-top: 28px; }
   .hero h1 { font-size: 9.5vw; }
@@ -687,18 +685,19 @@ html:has(#waitlist[open]) { overflow: hidden; }
   .pick { flex-direction: column; }
   .masthead .brand { font-size: clamp(17px, 5.4vw, 22px); }
   .masthead:has(#navigation:not([hidden])) .brand { font-size: clamp(16px, 5vw, 22px); }
-  .masthead .outline .icon { display: none; }
+  .masthead .button .icon { display: none; }
+}
+@media (max-width: 420px) {
+  .report-extra { display: none; }
 }
 @media (max-width: 380px) {
   .pick { padding-inline: 3px; }
-  .masthead .outline { background: none; padding-inline: 4px; border: none; }
-  .masthead .outline .icon { display: none; }
+  .masthead .button { padding-inline: 7px; font-size: 12px; }
   .masthead .back { font-size: 13px; gap: 5px; }
   .invite-hero h2 { font-size: 5.8vw; }
 }
 @media (max-width: 359px) {
   .pick { font-size: 13px; }
-  .masthead .outline { white-space: nowrap; font-size: 12px; }
   #inviteFeedback { min-height: 87px; }
 }
 @media (max-width: 900px) {
